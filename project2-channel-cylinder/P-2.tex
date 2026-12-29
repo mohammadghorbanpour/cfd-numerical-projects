@@ -1,0 +1,1022 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\geometry{margin=2.5cm,headheight=14pt}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[subfigure]{font=small,labelfont=bf}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Vorticity--Stream Function Solution of Channel Flow Past a Corner Cylinder}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\newcommand{\pdd}[2]{\dfrac{\partial^2 #1}{\partial #2^2}}
+\newcommand{\pdm}[3]{\dfrac{\partial^2 #1}{\partial #2 \partial #3}}
+\newcommand{\Real}{\mathbb{R}}
+
+% ============================================================
+% FIGURE MACROS  --  2-column layout for large readable panels
+% ============================================================
+
+\newcommand{\contourFive}[3]{%
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_psi_contour.png}
+  \caption{$\psi$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_zeta_contour.png}
+  \caption{$\zeta$}
+\end{subfigure}
+
+\vspace{8pt}
+
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_u_contour.png}
+  \caption{$u$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_v_contour.png}
+  \caption{$v$}
+\end{subfigure}
+
+\vspace{8pt}
+
+\begin{subfigure}[b]{0.58\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_p_contour.png}
+  \caption{$p$ (supplementary)}
+\end{subfigure}
+
+\caption{#2}
+\label{fig:#3}
+\end{figure}
+}
+
+\newcommand{\profileFive}[3]{%
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_psi_differentx.png}
+  \caption{$\psi$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_zeta_differentx.png}
+  \caption{$\zeta$}
+\end{subfigure}
+
+\vspace{8pt}
+
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_u_differentx.png}
+  \caption{$u$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_v_differentx.png}
+  \caption{$v$}
+\end{subfigure}
+
+\vspace{8pt}
+
+\begin{subfigure}[b]{0.58\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_p_differentx.png}
+  \caption{$p$ (supplementary)}
+\end{subfigure}
+
+\caption{#2}
+\label{fig:#3}
+\end{figure}
+}
+
+\newcommand{\profileFour}[3]{%
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_psi_differentx.png}
+  \caption{$\psi$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_zeta_differentx.png}
+  \caption{$\zeta$}
+\end{subfigure}
+
+\vspace{8pt}
+
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_u_differentx.png}
+  \caption{$u$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{#1_v_differentx.png}
+  \caption{$v$}
+\end{subfigure}
+
+\caption{#2 (pressure profile not available for this run)}
+\label{fig:#3}
+\end{figure}
+}
+
+% ============================================================
+\title{Numerical Solution of Steady Two-Dimensional Channel Flow Past a Cylinder}
+\author{Mohammad Ghorbanpour}
+\date{}
+
+\begin{document}
+
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+
+{\Large \bfseries Computational Fluid Dynamics}\\[0.3cm]
+{\large Department of Mechanical Engineering, University of Tehran}\\[0.2cm]
+{\large Project 2}\\[2.2cm]
+
+{\huge \bfseries Solution of the Steady State Flow in a\\[0.3cm]
+2-D Channel Containing a Cylinder}\\[0.5cm]
+{\large Vorticity--Stream Function Formulation, Non-Uniform Finite\\
+Difference Discretization, and Iterative Solution}\\[2.5cm]
+
+\rule{0.8\textwidth}{0.4pt}\\[0.5cm]
+{\Large A Technical Report}\\
+\rule{0.8\textwidth}{0.4pt}\\[2.5cm]
+
+\begin{minipage}{0.45\textwidth}
+\begin{flushleft}\large
+\textbf{Prepared by:}\\
+Mohammad Ghorbanpour\\
+ 
+\end{flushleft}
+\end{minipage}
+\begin{minipage}{0.45\textwidth}
+\begin{flushright}\large
+\textbf{Instructor:}\\
+Dr.\ Azadeh Jafari\\
+Computational Fluid Dynamics -- Project 2
+\end{flushright}
+\end{minipage}
+
+\vfill
+{\large \today}
+\end{titlepage}
+
+% ============================================================
+\begingroup
+\hypersetup{linkcolor=black}
+\tableofcontents
+\endgroup
+\newpage
+
+% ============================================================
+\chapter*{Nomenclature}
+\addcontentsline{toc}{chapter}{Nomenclature}
+
+\begin{center}
+\begin{tabular}{@{}ll@{\hspace{1.2cm}}ll@{}}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$L$ & channel length, $0.10$~m           & $\psi$        & stream function [m$^2$/s] \\
+$H$ & channel height, $0.10$~m           & $\zeta$       & vorticity, $\partial_x v-\partial_y u$ [1/s] \\
+$R$ & cylinder radius, $0.02$~m          & $\rho$        & density [kg/m$^3$] \\
+$U_0$ & inlet speed, $1$~m/s             & $\nu$         & kinematic viscosity [m$^2$/s] \\
+$u,v$ & Cartesian velocity components    & $Re_H$        & $U_0H/\nu$ \\
+$N_x,N_y$ & number of grid points        & $Re_D$        & $U_0(2R)/\nu$ \\
+$\Delta x_i$ & $x_{i+1}-x_i$             & $Re_{\Delta}$ & $|u|\Delta x/\nu$ \\
+$\Delta y_j$ & $y_{j+1}-y_j$             & $n$           & outer-iteration counter \\
+$\omega$     & over-relaxation factor    & $\mathrm{tol}$& convergence tolerance \\
+$\omega_\zeta$ & vorticity under-relaxation & &          \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+\noindent\textbf{Note on notation.}
+The assignment denotes vorticity by $\xi$; this report uses $\zeta$ throughout,
+consistent with the accompanying MATLAB source (\texttt{zeta}).
+Per the project scope, the pressure-recovery Poisson equation is omitted from
+the analytical development; the pressure figures in Chapter~\ref{sec:results}
+are supplementary post-processed visualizations.
+
+\newpage
+
+% ============================================================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report presents the numerical solution of steady, incompressible, two-dimensional
+laminar flow in a plane channel whose bottom-right corner is rounded by a quarter-cylinder
+of radius $R=2$~cm, using the stream function--vorticity ($\psi$--$\zeta$) formulation.
+A non-uniform, cosine-clustered structured mesh is generated so that grid lines are refined
+near the curved wall and near the channel walls. The mesh is constructed parametrically so
+that an entire anti-diagonal index line lies \emph{exactly} on the cylinder arc, eliminating
+geometric interpolation error at the boundary nodes.
+
+The governing equations are discretized using finite-difference operators formulated for
+unequal grid spacing. The first-derivative operator is second-order accurate, while the
+three-point second-derivative operator retains second-order accuracy when the mesh spacing
+varies smoothly. The resulting algebraic systems are investigated using point Gauss--Seidel,
+SOR, SLOR, and ADI-style alternating line sweeps. All four methods are applied to an
+irrotational reference problem ($\zeta=0$), while point GS and SOR are additionally applied
+to the coupled viscous stream-function--vorticity equations on three mesh levels (coarse,
+intermediate, fine). Vorticity under-relaxation is used in the coupled calculations to
+stabilize the nonlinear fixed-point iteration. Because the viscous results remain sensitive
+to the wall-vorticity approximation and grid resolution, they are presented as preliminary
+numerical results rather than as a fully grid-independent reference solution. Contour and
+streamwise-profile plots of $\psi$, $\zeta$, $u$, $v$, and a supplementary $p$ field are
+reported for every executed method--mesh combination.
+
+\newpage
+
+% ============================================================
+\chapter{Introduction and Problem Statement}
+
+\section{Physical problem and geometry}
+Consider steady, incompressible, two-dimensional laminar flow through a straight plane
+channel of length $L=10$~cm and height $H=10$~cm. The bottom-right corner of the channel is
+occupied by a solid quarter-cylinder of radius $R=2$~cm whose centre coincides with the
+corner point $(L,0)$; only the quarter arc $E$--$D$ of this cylinder protrudes into the flow
+domain. The computational domain is therefore the region bounded by
+\[
+A(0,0)\ \longrightarrow\ B(0,H)\ \longrightarrow\ C(L,H)\ \longrightarrow\ D(L,R)
+\ \xrightarrow[\text{arc}]{}\ E(L-R,0)\ \longrightarrow\ A(0,0),
+\]
+as sketched in Fig.~\ref{fig:domain}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.62,>={Latex[length=2mm]}]
+  \fill[blue!6]
+     (0,0) -- (0,10) -- (10,10) -- (10,2)
+     arc[start angle=90, end angle=180, radius=2] -- cycle;
+  \fill[gray!45] (10,0) -- (10,2) arc[start angle=90, end angle=180, radius=2] -- cycle;
+  \draw[very thick] (0,10) -- (10,10);
+  \draw[very thick] (0,0)  -- (8,0);
+  \draw[very thick] (10,2) arc[start angle=90, end angle=180, radius=2];
+  \draw[thick] (0,0) -- (0,10);
+  \draw[thick,dashed] (10,10) -- (10,2);
+  \foreach \y in {0.6,1.6,2.6,3.6,4.6,5.6,6.6,7.6,8.6,9.4}
+     {\draw[->] (-1.6,\y) -- (-0.15,\y);}
+  \node at (-2.6,5) {$u=U_0$};
+  \node[below left]  at (0,0)   {$A$};
+  \node[above left]  at (0,10)  {$B$};
+  \node[above right] at (10,10) {$C$};
+  \node[right]       at (10,2)  {$D$};
+  \node[below]       at (8,0)   {$E$};
+  \node[gray!60!black] at (9.3,0.6) {\small solid};
+  \node[align=center] at (5,10.7) {\small $B$--$C$: solid wall, $\psi=U_0H$};
+  \node[align=center] at (4,-0.9) {\small $A$--$E$: solid wall, $\psi=0$};
+  \node[align=left,right] at (10.4,6.5)
+       {\small $C$--$D$: outflow\\[-2pt]\small $\partial\psi/\partial x=0$};
+  \node[align=left] at (12.2,1.4) {\small $R=2$~cm};
+  \draw[<->] (0,11.4) -- (10,11.4) node[midway,above] {\small $L=10$~cm};
+  \draw[<->] (-3.9,0) -- (-3.9,10) node[midway,left] {\small $H=10$~cm};
+  \draw[dotted] (10,0) -- (10,2);
+  \draw[->] (10.8,1.4) -- (9.6,0.55);
+\end{tikzpicture}
+\caption{Physical domain: $10\times10$~cm channel with a quarter-cylinder of radius
+$R=2$~cm centred on the corner $(L,0)$.
+Thick solid lines are no-slip walls; the dashed line is the outflow plane.}
+\label{fig:domain}
+\end{figure}
+
+\section{Boundary conditions}
+\begin{itemize}[nosep]
+  \item \textbf{Inlet $A$--$B$ ($x=0$):} uniform velocity, $u=U_0=1$~m/s, $v=0$.
+  \item \textbf{Top wall $B$--$C$ ($y=H$):} no-slip wall, $\psi=U_0H$.
+  \item \textbf{Outlet $C$--$D$ ($x=L$, $R\le y\le H$):}
+        $\partial\psi/\partial x=0$ (fully developed outflow).
+  \item \textbf{Bottom wall and cylinder $D$--$E$--$A$:}
+        no-slip streamline, $\psi=0$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Physical and numerical parameters.}
+\label{tab:params}
+\begin{tabular}{lcl}
+\toprule
+Quantity & Symbol & Value \\
+\midrule
+Channel length / height & $L$, $H$ & $0.10$~m, $0.10$~m \\
+Cylinder radius         & $R$      & $0.02$~m \\
+Inlet velocity          & $U_0$    & $1.0$~m/s \\
+Kinematic viscosity     & $\nu$    & $1/Re_{\rm code}$ \\
+Convergence tolerance   & $\mathrm{tol}$ & $10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\chapter{Governing Equations}
+
+\section{Stream function}
+Continuity is satisfied identically by introducing $\psi(x,y)$:
+\begin{equation}
+u = \pd{\psi}{y}, \qquad v = -\pd{\psi}{x}. \label{eq:streamfun_def}
+\end{equation}
+
+\section{Vorticity and the stream-function Poisson equation}
+The scalar out-of-plane vorticity is
+\begin{equation}
+\zeta = \pd{v}{x} - \pd{u}{y}, \label{eq:vort_def}
+\end{equation}
+and substituting \eqref{eq:streamfun_def} gives
+\begin{equation}
+\boxed{\ \pdd{\psi}{x} + \pdd{\psi}{y} = -\zeta \ } \label{eq:psi_poisson}
+\end{equation}
+
+\section{Vorticity transport equation}
+Eliminating pressure from the Navier--Stokes equations yields
+\begin{equation}
+\boxed{\ u \pd{\zeta}{x} + v \pd{\zeta}{y}
+= \nu\!\left(\pdd{\zeta}{x} + \pdd{\zeta}{y}\right) \ }
+\label{eq:vort_transport}
+\end{equation}
+Equations \eqref{eq:psi_poisson} and \eqref{eq:vort_transport}, closed by
+\eqref{eq:streamfun_def}, form a coupled system for $\psi,\zeta,u,v$.
+
+% ============================================================
+\chapter{Computational Domain and Mesh Generation}
+
+\section{Grid topology and cosine clustering}
+A tensor-product structured grid is used. Points are mapped using a half-cosine function
+\begin{equation}
+\xi(t) = \frac{\ell}{2}\bigl(1-\cos(\pi t)\bigr), \label{eq:cosine_clustering}
+\end{equation}
+clustering nodes toward the cylinder junction $x=L-R$ and toward $y=R$.
+
+\section{Exact placement of grid nodes on the cylinder arc}
+Using the polar parametrization
+\begin{equation}
+x^{\rm cyl}_k = L+R\cos\theta_k, \qquad
+y^{\rm cyl}_k = R\sin\theta_k, \qquad
+\theta_k\in\!\left[\pi,\tfrac{\pi}{2}\right], \label{eq:cyl_param}
+\end{equation}
+an entire anti-diagonal index line lies exactly on the physical arc.
+These nodes are boundary-conforming; nodes inside the circle are blanked.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  \draw[gray!50] (0,0) grid[xstep=0.55,ystep=0.55] (8.8,4.4);
+  \draw[very thick] (4.4,0) arc[start angle=180, end angle=90, radius=4.4];
+  \foreach \k in {0,1,...,9}{
+    \pgfmathsetmacro{\ang}{180-10*\k}
+    \fill[red] ({8.8+4.4*cos(\ang)},{4.4*sin(\ang)}) circle (1.5pt);
+  }
+  \node[below] at (4.4,-0.25) {$E$};
+  \node[right]  at (8.8,4.4)  {$D$};
+  \node at (7.6,1.0) {\small solid};
+  \node at (2.5,3.0) {\small fluid};
+  \node[align=center,below] at (4.4,-0.9)
+    {\small anti-diagonal nodes lie exactly on the arc};
+\end{tikzpicture}
+\caption{Mesh schematic near the corner cylinder. Red dots are exact wall nodes.}
+\label{fig:meshsketch}
+\end{figure}
+
+\section{Generated mesh levels}
+
+\begin{figure}[H]
+\centering
+
+\begin{subfigure}[b]{0.80\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Coarsemesh.png}
+  \caption{Coarse mesh}
+\end{subfigure}
+
+\vspace{10pt}
+
+\begin{subfigure}[b]{0.80\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Intermediatemesh.png}
+  \caption{Intermediate mesh}
+\end{subfigure}
+
+\vspace{10pt}
+
+\begin{subfigure}[b]{0.80\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Finemesh.png}
+  \caption{Fine mesh}
+\end{subfigure}
+
+\caption{Generated non-uniform, cosine-clustered structured grids at the three refinement
+levels used in this study.}
+\label{fig:meshlevels}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Mesh parameters. $N_{x2}=N_{y1}$ so the anti-diagonal arc sequence is preserved.}
+\label{tab:mesh_parameters}
+\begin{tabular}{lcccc}
+\toprule
+Mesh level & $N_{x1}$ & $N_{y1}$ & $N_{x2}$ & $N_{y2}$ \\
+\midrule
+Coarse       & 51 & 21 & 21 & 31 \\
+Intermediate & 71 & 31 & 31 & 51 \\
+Fine         & 91 & 51 & 51 & 71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Mesh & MATLAB definition \\
+\midrule
+Coarse       & \texttt{Nx1=51; Ny1=21; Nx2=Ny1; Ny2=31;} \\
+Intermediate & \texttt{Nx1=71; Ny1=31; Nx2=Ny1; Ny2=51;} \\
+Fine         & \texttt{Nx1=91; Ny1=51; Nx2=Ny1; Ny2=71;} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================
+\chapter{Non-Uniform Finite Difference Discretization}
+\label{ch:disc}
+
+\section{Second-derivative operator}
+For $h_-=\Delta x_{i-1}$, $h_+=\Delta x_i$:
+\begin{equation}
+f_i'' \approx
+\underbrace{\frac{2}{h_-(h_-+h_+)}}_{a_x}\!f_{i-1}
+\underbrace{-\frac{2}{h_-h_+}}_{b_x}\!f_i
++\underbrace{\frac{2}{h_+(h_-+h_+)}}_{c_x}\!f_{i+1}.
+\label{eq:2nd_deriv_x}
+\end{equation}
+The stencil is diagonally dominant ($b_x<0$, $a_x,c_x>0$). Second-order accuracy is
+recovered when $h_+-h_-=O(h^2)$, which is ensured by the cosine mapping.
+
+\section{First-derivative operator}
+\begin{equation}
+f_i' \approx
+\underbrace{\frac{-h_+^2}{h_-h_+(h_-+h_+)}}_{C^x_-}\!f_{i-1}
++\underbrace{\frac{h_+^2-h_-^2}{h_-h_+(h_-+h_+)}}_{C^x_0}\!f_i
++\underbrace{\frac{h_-^2}{h_-h_+(h_-+h_+)}}_{C^x_+}\!f_{i+1}.
+\label{eq:1st_deriv_x}
+\end{equation}
+
+\section{Discretized Poisson equation}
+\begin{equation}
+\boxed{\
+\psi_{i,j}
+= \frac{a_x\psi_{i-1,j}+c_x\psi_{i+1,j}
+        +a_y\psi_{i,j-1}+c_y\psi_{i,j+1}
+        +\zeta_{i,j}}{-(b_x+b_y)}\ }
+\label{eq:psi_update}
+\end{equation}
+
+\section{Discretized vorticity transport equation}
+\begin{equation}
+\underbrace{\bigl[u_{i,j}C^x_0+v_{i,j}C^y_0-\nu(b_x+b_y)\bigr]}_{A_P}\zeta_{i,j}
+=\underbrace{\sum_{\rm nb}A_{\rm nb}\,\zeta_{\rm nb}}_{\rm RHS},
+\end{equation}
+with $A_W=\nu a_x-u_{i,j}C^x_-$, $A_E=\nu c_x-u_{i,j}C^x_+$,
+     $A_S=\nu a_y-v_{i,j}C^y_-$, $A_N=\nu c_y-v_{i,j}C^y_+$, giving
+\begin{equation}
+\boxed{\ \zeta^{\rm GS}_{i,j}
+=\frac{A_W\zeta_{i-1,j}+A_E\zeta_{i+1,j}
+       +A_S\zeta_{i,j-1}+A_N\zeta_{i,j+1}}{A_P}\ }
+\label{eq:zeta_update}
+\end{equation}
+Velocities: $u_{i,j}=D_y(\psi)_{i,j}$, $v_{i,j}=-D_x(\psi)_{i,j}$.
+
+% ============================================================
+\chapter{Boundary Conditions}
+
+\section{Stream-function boundary conditions}
+\begin{align}
+\text{Inlet }(i=1):    &\quad \psi_{1,j}=U_0\,y_j, \label{eq:bc_inlet_psi}\\
+\text{Top wall }(j=N_y):&\quad \psi_{i,N_y}=U_0H, \label{eq:bc_top_psi}\\
+\text{Bottom/cylinder}: &\quad \psi=0. \label{eq:bc_bottom_psi}
+\end{align}
+Outlet ($i=N_x$): second-order one-sided formula enforcing $\partial\psi/\partial x=0$:
+\begin{equation}
+\boxed{\ \psi_{N_x,j}
+=\frac{B_{CD}\,\psi_{N_x-1,j}-C_{CD}\,\psi_{N_x-2,j}}{A_{CD}}\ }
+\label{eq:bc_outlet_psi}
+\end{equation}
+
+\section{Vorticity boundary conditions}
+\label{sec:vort_bc}
+On every boundary $\partial\psi/\partial n=0$. The second-order Thom/Jensen formula is
+\begin{equation}
+\boxed{\ f_w''
+=\frac{2\bigl[b^3(f_1-f_w)-a^3(f_2-f_w)\bigr]}{a^2b^2(b-a)}\ }
+\label{eq:onesided_2nd_deriv}
+\end{equation}
+applied at the inlet, top wall, and bottom wall to give $\zeta_w=-\nabla^2\psi|_w$.
+
+\subsection{Vorticity on the cylinder arc}
+\label{sec:cylvort}
+On the anti-diagonal wall line, vorticity is evaluated from one-sided differences:
+\begin{equation}
+\boxed{\ \zeta_{i,j}
+=\frac{v_{i,j}-v_{i-1,j}}{\Delta x_{i-1}}
+-\frac{u_{i,j+1}-u_{i,j}}{\Delta y_j}\ }
+\label{eq:cyl_vorticity}
+\end{equation}
+
+% ============================================================
+\chapter{Iterative Solution Methods}
+\label{ch:iter}
+
+\section{Execution strategy}
+\begin{enumerate}
+\item \textbf{Potential flow ($\zeta=0$):} GS, SOR, SLOR, and SLOR--ADI applied to
+      $\nabla^2\psi=0$. This gives an irrotational reference solution; the no-slip
+      condition cannot be enforced. SLOR and SLOR--ADI are additionally run on all three
+      mesh levels to study mesh convergence of the linear problem.
+\item \textbf{Coupled viscous flow ($\zeta\neq0$):} Point GS and SOR applied to the
+      coupled system on three mesh levels. Vorticity under-relaxation is used to improve
+      iterative stability. Results are preliminary.
+\end{enumerate}
+
+\section{Point Gauss--Seidel (GS)}
+Lexicographic sweep; west and south neighbours use current-sweep values:
+\begin{equation}
+\psi_{i,j}^{\rm GS}
+=\frac{a_x\psi_{i-1,j}^{(n+1)}
+       +c_x\psi_{i+1,j}^{(n)}
+       +a_y\psi_{i,j-1}^{(n+1)}
+       +c_y\psi_{i,j+1}^{(n)}
+       +\zeta_{i,j}^{(n)}}{-(b_x+b_y)}.
+\label{eq:psi_gs_explicit}
+\end{equation}
+For the viscous calculation, vorticity is under-relaxed:
+\begin{equation}
+\zeta_{i,j}^{(n+1)}
+=(1-\omega_\zeta)\zeta_{i,j}^{(n)}
++\omega_\zeta\zeta_{i,j}^{\rm GS},
+\qquad 0<\omega_\zeta\le 1.
+\label{eq:zeta_underrelax}
+\end{equation}
+Under-relaxation improves iterative stability but does not by itself establish physical
+accuracy.
+
+\section{Successive Over-Relaxation (SOR)}
+\begin{equation}
+\psi_{i,j}^{(n+1)}
+=(1-\omega)\psi_{i,j}^{(n)}
++\omega\psi_{i,j}^{\rm GS},
+\qquad 1<\omega<2,
+\label{eq:sor_update}
+\end{equation}
+where $\psi_{i,j}^{\rm GS}$ is given by Eq.~\eqref{eq:psi_gs_explicit}. The ordering
+is identical to GS; over-relaxation accelerates convergence when $\omega$ is near-optimal.
+
+\section{Successive Line Over-Relaxation (SLOR)}
+Implicit $x$-sweep; lines are processed in increasing $j$:
+\begin{equation}
+a_x\psi_{i-1,j}^{\rm line}
++(b_x+b_y)\psi_{i,j}^{\rm line}
++c_x\psi_{i+1,j}^{\rm line}
+=-\zeta_{i,j}^{(n)}
+-a_y\psi_{i,j-1}^{(n+1)}
+-c_y\psi_{i,j+1}^{(n)}.
+\label{eq:slor_current}
+\end{equation}
+The south line $j-1$ belongs to the current sweep; $j+1$ to the previous sweep.
+After the Thomas solve, line over-relaxation is applied:
+\begin{equation}
+\psi_{i,j}^{(n+1)}
+=(1-\omega)\psi_{i,j}^{(n)}+\omega\psi_{i,j}^{\rm line}.
+\label{eq:slor_relax}
+\end{equation}
+
+\section{SLOR combined with ADI sweeps}
+First half-sweep (implicit $x$, $j$ increasing):
+\begin{equation}
+a_x\psi^{*}_{i-1,j}
++(b_x+b_y)\psi^{*}_{i,j}
++c_x\psi^{*}_{i+1,j}
+=-\zeta_{i,j}^{(n)}
+-a_y\psi^{*}_{i,j-1}
+-c_y\psi^{(n)}_{i,j+1}.
+\label{eq:adi_xsweep}
+\end{equation}
+$\psi^{*}_{i,j-1}$ is from the current half-sweep; $\psi^{(n)}_{i,j+1}$ from iteration $n$.
+
+Second half-sweep (implicit $y$, $i$ increasing):
+\begin{equation}
+a_y\psi^{(n+1)}_{i,j-1}
++(b_x+b_y)\psi^{(n+1)}_{i,j}
++c_y\psi^{(n+1)}_{i,j+1}
+=-\zeta_{i,j}^{(n)}
+-a_x\psi^{(n+1)}_{i-1,j}
+-c_x\psi^{*}_{i+1,j}.
+\label{eq:adi_ysweep}
+\end{equation}
+$\psi^{(n+1)}_{i-1,j}$ is from the current half-sweep; $\psi^{*}_{i+1,j}$ from the first
+half-sweep. Boundary conditions are reapplied after each half-sweep.
+
+\section{Convergence criterion}
+\begin{equation}
+\max\!\left(\,\max_{i,j}\bigl|\psi_{i,j}^{(n+1)}-\psi_{i,j}^{(n)}\bigr|,\;
+           \max_{i,j}\bigl|\zeta_{i,j}^{(n+1)}-\zeta_{i,j}^{(n)}\bigr|\right)
+<\mathrm{tol}=10^{-6}.
+\end{equation}
+
+% ============================================================
+\chapter{Results}
+\label{sec:results}
+
+\section*{Organization of results}
+\addcontentsline{toc}{section}{Organization of results}
+
+All figures were exported from the MATLAB scripts. Each filename follows
+\texttt{METHOD\_MESH\_VARIABLE\_TYPE.png}.  Profile figures (\texttt{differentx}) show
+fields at $x=0.05$, $0.09$, and $0.10$~m.
+
+\paragraph{Note on pressure.}
+The pressure-recovery equation is outside the analytical scope of this report.
+Pressure figures are retained as supplementary post-processed results useful for
+comparing solver performance; they should not be interpreted as a verified
+pressure-boundary-value solution.
+
+\section{Overall numerical performance}
+
+\begin{table}[H]
+\centering
+\caption{Stream-function--vorticity solver performance. A dash denotes that no separate
+vorticity transport equation was solved (potential-flow runs).}
+\label{tab:kinematic_performance}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Method & Mesh & Iterations & $t_\psi$ [s] & $t_\zeta$ [s] & Total [s] \\
+\midrule
+GS & Coarse       & 25\,810  & 1.102  & 1.854  & 2.956   \\
+GS & Intermediate & 56\,621  & 6.057  & 9.723  & 15.780  \\
+GS & Fine         & 163\,031 & 43.340 & 66.270 & 109.610 \\
+\addlinespace
+SOR & Coarse       & 28\,850  & 1.842  & 2.647  & 4.489   \\
+SOR & Intermediate & 27\,264  & 1.044  & 1.536  & 2.580   \\
+SOR & Fine         & 148\,855 & 48.060 & 60.770 & 108.830 \\
+\addlinespace
+SLOR & Coarse       & 1\,072 & $2.389\times10^{-3}$ & -- & $2.389\times10^{-3}$ \\
+SLOR & Intermediate & 1\,848 & $3.357\times10^{-3}$ & -- & $3.357\times10^{-3}$ \\
+SLOR & Fine         & 2\,966 & $5.294\times10^{-3}$ & -- & $5.294\times10^{-3}$ \\
+\addlinespace
+SLOR--ADI & Coarse       & 170 & $3.086\times10^{-3}$ & -- & $3.086\times10^{-3}$ \\
+SLOR--ADI & Intermediate & 245 & $2.527\times10^{-3}$ & -- & $2.527\times10^{-3}$ \\
+SLOR--ADI & Fine         & 383 & $3.312\times10^{-3}$ & -- & $3.312\times10^{-3}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Supplementary pressure-solver performance.}
+\label{tab:pressure_performance}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrr}
+\toprule
+Method & Mesh & Pressure iterations & $t_p$ [s] & Final error \\
+\midrule
+GS & Coarse       & 8\,745\,874  & 668.687     & $1.000\times10^{-5}$ \\
+GS & Intermediate & 410\,204     & 81.406      & $2.000\times10^{-5}$ \\
+GS & Fine         & 30\,453\,890 & 16\,037.464 & $1.000\times10^{-5}$ \\
+\addlinespace
+SOR & Coarse       & 3\,438\,731 & 413.353 & $2.000\times10^{-5}$ \\
+SOR & Intermediate & 4\,330\,626 & 476.875 & $2.000\times10^{-5}$ \\
+SOR & Fine         & 1\,081\,891 & 995.131 & $2.000\times10^{-5}$ \\
+\addlinespace
+SLOR & Coarse       & 4\,910 & 1.313  & $1.000\times10^{-6}$ \\
+SLOR & Intermediate & 2\,245 & 1.133  & $9.986\times10^{-7}$ \\
+SLOR & Fine         & 4\,315 & 4.121  & $9.990\times10^{-7}$ \\
+\addlinespace
+SLOR--ADI & Coarse       & 2\,682 & 1.742  & $9.999\times10^{-7}$ \\
+SLOR--ADI & Intermediate & 3\,739 & 3.700  & $9.986\times10^{-7}$ \\
+SLOR--ADI & Fine         & 6\,512 & 12.915 & $9.991\times10^{-7}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Detailed GS convergence histories}
+
+\subsection{Coarse mesh}
+\begin{table}[H]
+\centering
+\caption{GS coarse-mesh convergence history.}
+\label{tab:gs_coarse_history}
+\begin{tabular}{rrr}
+\toprule
+Iteration & Error in $\psi$ & Error in $\zeta$ \\
+\midrule
+ 5\,000 & $1.238\times10^{-5}$  & $1.140\times10^{-1}$ \\
+10\,000 & $2.664\times10^{-7}$  & $3.452\times10^{-3}$ \\
+15\,000 & $4.502\times10^{-9}$  & $1.044\times10^{-4}$ \\
+20\,000 & $7.669\times10^{-10}$ & $1.397\times10^{-5}$ \\
+25\,000 & $9.705\times10^{-11}$ & $1.479\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Converged at $n=25\,810$; $t_\psi=1.102$~s, $t_\zeta=1.854$~s.
+Pressure: $8\,745\,874$ iterations, $668.687$~s.
+
+\subsection{Intermediate mesh}
+\begin{table}[H]
+\centering
+\caption{GS intermediate-mesh convergence history.}
+\label{tab:gs_intermediate_history}
+\begin{tabular}{rrr}
+\toprule
+Iteration & Error in $\psi$ & Error in $\zeta$ \\
+\midrule
+ 5\,000 & $1.534\times10^{-5}$  & $1.812\times10^{-1}$ \\
+10\,000 & $1.453\times10^{-5}$  & $1.360\times10^{-1}$ \\
+15\,000 & $3.272\times10^{-6}$  & $3.045\times10^{-2}$ \\
+20\,000 & $3.465\times10^{-7}$  & $5.488\times10^{-3}$ \\
+25\,000 & $6.807\times10^{-8}$  & $1.688\times10^{-3}$ \\
+30\,000 & $2.754\times10^{-8}$  & $2.917\times10^{-4}$ \\
+35\,000 & $6.332\times10^{-9}$  & $6.706\times10^{-5}$ \\
+40\,000 & $1.364\times10^{-9}$  & $3.824\times10^{-5}$ \\
+45\,000 & $5.892\times10^{-10}$ & $1.487\times10^{-5}$ \\
+50\,000 & $2.359\times10^{-10}$ & $4.335\times10^{-6}$ \\
+55\,000 & $1.038\times10^{-10}$ & $1.292\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Converged at $n=56\,621$; $t_\psi=6.057$~s, $t_\zeta=9.723$~s.
+Pressure: $410\,204$ iterations, $81.406$~s.
+
+\subsection{Fine mesh}
+Converged at $n=163\,031$; $t_\psi=43.34$~s, $t_\zeta=66.27$~s.
+Pressure: $30\,453\,890$ iterations, $16\,037.464$~s.
+
+% ============================================================
+\section{Potential-flow reference solution ($\zeta=0$)}
+\label{sec:res_potential}
+
+\subsection{Point Gauss--Seidel}
+
+\contourFive{GS_zeta=0}%
+{Potential-flow contour fields obtained with point Gauss--Seidel
+($\zeta\equiv0$).}%
+{GSz0-contour}
+
+\profileFive{GS_zeta=0}%
+{Potential-flow streamwise profiles at $x=0.05$, $0.09$, $0.10$~m,
+point Gauss--Seidel.}%
+{GSz0-profile}
+
+\subsection{Successive Over-Relaxation}
+
+\contourFive{SOR_zeta=0}%
+{Potential-flow contour fields obtained with SOR ($\zeta\equiv0$).}%
+{SORz0-contour}
+
+\profileFive{SOR_zeta=0}%
+{Potential-flow streamwise profiles, SOR.}%
+{SORz0-profile}
+
+\subsection{SLOR -- mesh convergence}
+
+\subsubsection{Coarse mesh}
+\contourFive{SLOR_coarse}%
+{SLOR potential-flow contour fields, coarse mesh.}%
+{SLORc-contour}
+
+\profileFive{SLOR_coarse}%
+{SLOR potential-flow profiles, coarse mesh.}%
+{SLORc-profile}
+
+\subsubsection{Intermediate mesh}
+\contourFive{SLOR_intermediate}%
+{SLOR potential-flow contour fields, intermediate mesh.}%
+{SLORi-contour}
+
+\profileFive{SLOR_intermediate}%
+{SLOR potential-flow profiles, intermediate mesh.}%
+{SLORi-profile}
+
+\subsubsection{Fine mesh}
+\contourFive{SLOR_fine}%
+{SLOR potential-flow contour fields, fine mesh.}%
+{SLORf-contour}
+
+\profileFive{SLOR_fine}%
+{SLOR potential-flow profiles, fine mesh.}%
+{SLORf-profile}
+
+\subsection{SLOR--ADI -- mesh convergence}
+
+\subsubsection{Coarse mesh}
+\contourFive{SLORADI_coarse}%
+{SLOR--ADI potential-flow contour fields, coarse mesh.}%
+{SLORADIc-contour}
+
+\profileFive{SLORADI_coarse}%
+{SLOR--ADI potential-flow profiles, coarse mesh.}%
+{SLORADIc-profile}
+
+\subsubsection{Intermediate mesh}
+\contourFive{SLORADI_intermediate}%
+{SLOR--ADI potential-flow contour fields, intermediate mesh.}%
+{SLORADIi-contour}
+
+\profileFive{SLORADI_intermediate}%
+{SLOR--ADI potential-flow profiles, intermediate mesh.}%
+{SLORADIi-profile}
+
+\subsubsection{Fine mesh}
+\contourFive{SLORADI_fine}%
+{SLOR--ADI potential-flow contour fields, fine mesh.}%
+{SLORADIf-contour}
+
+\profileFive{SLORADI_fine}%
+{SLOR--ADI potential-flow profiles, fine mesh.}%
+{SLORADIf-profile}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{SLORDI_fine_u_differentx.png}
+\caption{Supplementary $u$-velocity profile on the fine mesh
+(\texttt{SLORDI\_fine\_u\_differentx.png}), treated as a spelling variant
+of the SLOR--ADI export; included as a cross-check.}
+\label{fig:slordi-check}
+\end{figure}
+
+% ============================================================
+\section{Coupled viscous-flow results ($\zeta\neq0$)}
+\label{sec:res_viscous}
+
+\subsection{Point Gauss--Seidel}
+
+\subsubsection{Coarse mesh}
+\contourFive{GS_coarse}%
+{Coupled viscous contour fields, point GS, coarse mesh.}%
+{GSc-contour}
+
+\profileFive{GS_coarse}%
+{Coupled viscous profiles, point GS, coarse mesh.}%
+{GSc-profile}
+
+\subsubsection{Intermediate mesh}
+\contourFive{GS_intermediate}%
+{Coupled viscous contour fields, point GS, intermediate mesh.}%
+{GSi-contour}
+
+\profileFive{GS_intermediate}%
+{Coupled viscous profiles, point GS, intermediate mesh.}%
+{GSi-profile}
+
+\subsubsection{Fine mesh}
+\contourFive{GS_fine}%
+{Coupled viscous contour fields, point GS, fine mesh.}%
+{GSf-contour}
+
+\profileFive{GS_fine}%
+{Coupled viscous profiles, point GS, fine mesh.}%
+{GSf-profile}
+
+\subsection{Successive Over-Relaxation}
+
+\subsubsection{Coarse mesh}
+\contourFive{SOR_coarse}%
+{Coupled viscous contour fields, SOR, coarse mesh.}%
+{SORc-contour}
+
+\profileFour{SOR_coarse}%
+{Coupled viscous profiles, SOR, coarse mesh}%
+{SORc-profile}
+
+\subsubsection{Intermediate mesh}
+\contourFive{SOR_intermediate}%
+{Coupled viscous contour fields, SOR, intermediate mesh.}%
+{SORi-contour}
+
+\profileFive{SOR_intermediate}%
+{Coupled viscous profiles, SOR, intermediate mesh.}%
+{SORi-profile}
+
+\subsubsection{Fine mesh}
+\contourFive{SOR_fine}%
+{Coupled viscous contour fields, SOR, fine mesh.}%
+{SORf-contour}
+
+\profileFive{SOR_fine}%
+{Coupled viscous profiles, SOR, fine mesh.}%
+{SORf-profile}
+
+% ============================================================
+\section{Discussion of numerical trends}
+
+The iteration counts in Table~\ref{tab:kinematic_performance} demonstrate the expected
+hierarchy. Point GS shows strong growth with mesh refinement: from $25\,810$ iterations on
+the coarse mesh to $163\,031$ on the fine mesh. SOR provides limited acceleration in the
+coupled calculations. SLOR reduces the count to the low thousands by solving a full
+tridiagonal line per sweep, while SLOR--ADI achieves the lowest counts of all tested
+methods -- $170$, $245$, and $383$ iterations on coarse, intermediate, and fine meshes
+respectively -- with only a weak dependence on mesh size.
+
+For the supplementary pressure solver (Table~\ref{tab:pressure_performance}), the advantage
+of line-implicit methods is even more pronounced: GS on the fine mesh required over
+$30\times10^6$ iterations, whereas SLOR--ADI converged in $6\,512$ iterations.
+
+For the coupled viscous problem the GS and SOR results should be treated carefully. Iterative
+convergence confirms that successive iterates are close; it does not confirm independence of
+the solution from mesh resolution or adequacy of the first-order curved-wall vorticity
+treatment. The contour and profile figures should be compared across the three mesh levels:
+features stable under refinement are more reliable than near-wall features that change
+appreciably between meshes.
+
+% ============================================================
+\chapter{Discussion and Conclusion}
+
+The $\psi$--$\zeta$ formulation reduces the incompressible Navier--Stokes equations to two
+coupled scalar PDEs with continuity satisfied identically. The non-uniform finite-difference
+discretization clusters nodes near the arc and the walls while retaining a structured-grid
+implementation. The parametric arc-node placement eliminates boundary interpolation error at
+the wall nodes, although the mesh remains a tensor-product grid rather than a fully
+body-fitted curvilinear mesh.
+
+Among the tested solvers, point GS exhibited the slowest convergence and the strongest
+dependence on mesh size. SOR provided limited improvement in the coupled viscous case.
+SLOR reduced the iteration count substantially through implicit line solves, and SLOR--ADI
+achieved the lowest iteration counts by alternating the implicit direction every half-sweep
+and using the most recently available cross-line values.
+
+For the coupled viscous calculations, vorticity under-relaxation was required to improve
+iterative stability. This changes the convergence path but not the fixed point when
+residuals are adequately reduced. Physical accuracy depends additionally on mesh resolution,
+cell Reynolds number, and the accuracy of the curved-wall vorticity treatment -- all of which
+should be assessed before the results are used for quantitative engineering conclusions.
+
+The supplementary pressure plots and timings are retained for completeness but are outside
+the analytical scope of the report.
+
+% ============================================================
+\appendix
+\chapter{Thomas Algorithm}
+\label{app:thomas}
+\begin{algorithm}[H]
+\caption{\textproc{Thomas}$(a,b,c,d)$}
+\begin{algorithmic}[1]
+\State $c'_1 \leftarrow c_1/b_1$;\quad $d'_1 \leftarrow d_1/b_1$
+\For{$i=2$ to $n$}
+  \State $m \leftarrow b_i - a_i c'_{i-1}$
+  \State $c'_i \leftarrow c_i/m$;\quad $d'_i \leftarrow (d_i - a_i d'_{i-1})/m$
+\EndFor
+\State $q_n \leftarrow d'_n$
+\For{$i=n-1$ down to $1$}
+  \State $q_i \leftarrow d'_i - c'_i q_{i+1}$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\noindent The algorithm is stable without pivoting for diagonally dominant matrices, which
+is guaranteed here by the structure of the non-uniform Laplace operator.
+
+\end{document}

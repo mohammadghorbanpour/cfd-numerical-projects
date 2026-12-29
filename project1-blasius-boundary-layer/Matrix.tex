@@ -1,0 +1,1614 @@
+\documentclass[12pt,letterpaper]{article}
+
+% --- Professional Mathematical and Engineering Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, bm, mathtools}
+\usepackage{physics} % Advanced physics derivatives and notation
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{indentfirst}
+\usepackage{hyperref}
+\usepackage{graphicx} % Added for external figure insertion
+\usepackage{caption}  % Advanced caption configuration
+\usepackage{subcaption}
+\usepackage{siunitx}  % High-fidelity units matching standard formats
+\usepackage{tikz}     % Retained for high-quality inline vector visualization
+\usetikzlibrary{arrows.meta, patterns, calc}
+
+% --- Hyperref Configuration ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={CFD Project 1: Mohammad Ghorbanpour},
+    pdfpagemode=FullScreen,
+}
+
+% --- Custom Command Definitions ---
+\newcommand{\pderiv}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pderivtwo}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+\newcommand{\tderiv}[2]{\frac{d #1}{d #2}}
+\newcommand{\hr}{\noindent\rule{\textwidth}{0.5pt}\vspace{0.2cm}}
+
+% --- Title Block ---
+\title{
+    \textbf{\large Computational Fluid Dynamics -- Project 1}\\
+    \vspace{0.2cm}
+    \Large Theoretical Derivation and Boundary-Layer Analysis \\ over a Semi-Infinite Flat Plate
+}
+\author{
+    \textbf{Mohammad Ghorbanpour} \\
+      \\
+    \vspace{0.4cm}
+    Department of Mechanical Engineering \\
+    University of Tehran
+}
+\date{\small Due Date: 1405/03/31 (June 21, 2026)}
+
+\begin{document}
+
+\maketitle
+
+\hr
+\begin{center}
+    \begin{tabular}{ll}
+        \textbf{Instructor:} Dr. Azadeh Jafari & \textbf{TA:} M. Mohebbi
+    \end{tabular}
+\end{center}
+\hr
+
+\section{Introduction and Exact Governing Equations}
+Boundary-layer theory constitutes one of the most critical foundational frameworks in fluid mechanics, offering a vital mathematical bridge between idealized, inviscid hydrodynamics and practically applicable viscous flow solutions. When a viscous fluid flows past a solid surface, the physical constraint of the no-slip condition dictates that the relative velocity at the wall drops precisely to zero. This boundary constraint generates a very thin region adjacent to the surface characterized by steep velocity gradients and substantial viscous shear stresses. This narrow zone is known as the velocity boundary layer, a paradigm-shifting concept first introduced to the international scientific community by Ludwig Prandtl in 1904.
+
+Prior to Prandtl's insights, fluid dynamics was fundamentally split into two disconnected domains: purely theoretical hydrodynamics, which assumed an inviscid fluid and led to unphysical results such as d'Alembert's paradox, and empirical hydraulics, which lacked generalized mathematical predictive power. Prandtl resolved this split using what is now classified as \textit{singular perturbation theory}. He noted that for high Reynolds number flows ($Re \gg 1$), viscous forces are negligible throughout almost the entire flow domain. However, they remain highly relevant within an exceptionally thin layer of characteristic thickness $\delta(x)$ near solid boundaries. Inside this layer, the viscous diffusion terms in the Navier--Stokes equations directly balance the convective inertial terms, regardless of how small the fluid's dynamic viscosity ($\mu$) happens to be.
+
+In this work, we analyze a steady, two-dimensional, incompressible, laminar flow of a constant-property Newtonian fluid passing over a semi-infinite flat plate aligned parallel to the oncoming velocity field. The plate is positioned along $y = 0$ for $x \ge 0$, as schematically illustrated below.
+
+Below is a high-fidelity vector diagram generating the boundary layer growth. 
+ 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{boundary_layer.png}
+    \caption{Development of the laminar boundary layer over a semi-infinite flat plate with corresponding velocity profiles.}
+    \label{fig:boundary_layer}
+\end{figure}
+
+\subsection{Physical Variables Defined}
+The operational mathematical model is rigorously formulated using the following spatial variables, field components, and fluid properties:
+\begin{itemize}
+    \item $x \in [0, \infty)$: Spatial coordinate running along the plate surface (streamwise direction).
+    \item $y \in [0, \infty)$: Spatial coordinate normal to the plate surface (wall-normal direction).
+    \item $u(x, y)$: Local fluid velocity component oriented in the $x$-direction.
+    \item $v(x, y)$: Local fluid velocity component oriented in the $y$-direction.
+    \item $p(x, y)$: Thermodynamic localized static pressure field.
+    \item $\rho$: Invariant fluid density.
+    \item $\mu$: Invariant fluid dynamic viscosity.
+    \item $\nu$: Kinematic viscosity of the working fluid, defined explicitly as $\nu = \mu/\rho$.
+    \item $g_x, g_y$: Direct components of acceleration acting via external body forces.
+\end{itemize}
+
+\subsection{The Governing Partial Differential Equations}
+In two-dimensional Cartesian coordinates, the complete, unsimplified equations expressing the conservation laws of mass and momentum (the classical Navier--Stokes system) are stated as follows:
+
+\noindent\textbf{1. Continuity Equation:}
+\begin{equation}
+    \pderiv{u}{x} + \pderiv{v}{y} = 0 \label{eq:exact_continuity}
+\end{equation}
+
+\noindent\textbf{2. $x$-Momentum Equation:}
+\begin{equation}
+    \rho \left( u \pderiv{u}{x} + v \pderiv{u}{y} \right) = -\pderiv{p}{x} + \mu \left( \pderivtwo{u}{x} + \pderivtwo{u}{y} \right) + \rho g_x \label{eq:exact_xmom}
+\end{equation}
+
+\noindent\textbf{3. $y$-Momentum Equation:}
+\begin{equation}
+    \rho \left( u \pderiv{v}{x} + v \pderiv{v}{y} \right) = -\pderiv{p}{y} + \mu \left( \pderivtwo{v}{x} + \pderivtwo{v}{y} \right) + \rho g_y \label{eq:exact_ymom}
+\end{equation}
+
+\section{Physical Assumptions and Justifications}
+To make this tightly coupled system of non-linear partial differential equations mathematically tractable for analytical and numerical deployment, we invoke five precise physical hypotheses:
+\begin{enumerate}
+    \item \textbf{Steady Flow:} All localized transient variations are identically zero ($\pderiv{}{t} = 0$). The global flow domain has reached an equilibrium state free from high-frequency upstream oscillations or vibrations.
+    \item \textbf{Incompressible Flow:} Fluid density is constant ($\rho = \text{const}$). This is physically accurate for liquid layers and gas flows moving at low Mach numbers ($Ma < 0.3$). This condition decouples the continuity and momentum formulations from the thermal energy equation, meaning the velocity field can be computed completely independent of temperature fields.
+    \item \textbf{Two-Dimensional Flow:} The spanwise velocity component is zero ($w = 0$), and all properties are uniform across the width of the plate ($\pderiv{}{z} = 0$).
+    \item \textbf{Negligible Body Forces:} External body force fields are ignored ($g_x = g_y = 0$), which is standard practice in external aerodynamics where inertial and viscous scaling parameters govern the shear layer.
+    \item \textbf{High Reynolds Number Condition:} The global Reynolds number evaluated across the macroscale length of the plate $L$ is assumed to be very large:
+    \begin{equation}
+        Re_L = \frac{U_\infty L}{\nu} \gg 1 \label{eq:re_definition}
+    \end{equation}
+    This directly implies that the viscous boundary layer thickness scale is small relative to the plate length ($\delta \ll L$).
+\end{enumerate}
+
+\section{Formal Non-Dimensionalization and Scale Analysis}
+To establish an accurate, formal mathematical reduction of Equations \eqref{eq:exact_continuity} through \eqref{eq:exact_ymom}, we introduce non-dimensional variables based on characteristic macroscale and microscale parameters:
+\begin{equation}
+    X = \frac{x}{L}, \quad Y = \frac{y}{\delta}, \quad U = \frac{u}{U_\infty}, \quad V = \frac{v}{U_\infty (\delta/L)}, \quad P = \frac{p}{\rho U_\infty^2} \label{eq:nondim_vars}
+\end{equation}
+where $L$ defines the macroscale streamwise length, $\delta$ defines the microscale boundary layer thickness scale ($\delta \ll L$), and $U_\infty$ represents the constant oncoming freestream velocity scale.
+
+\subsection{Step A: Non-Dimensional Balancing of Continuity}
+We map the terms of the continuity relation, Equation \eqref{eq:exact_continuity}, using the defined transformation parameters:
+\begin{equation}
+    \pderiv{\left(U_\infty U\right)}{\left(L X\right)} + \pderiv{\left(U_\infty \frac{\delta}{L} V\right)}{\left(\delta Y\right)} = 0 \implies \frac{U_\infty}{L} \pderiv{U}{X} + \frac{U_\infty}{L} \pderiv{V}{Y} = 0
+\end{equation}
+Dividing out the global scale coefficients leaves the clean, non-dimensional conservation of mass expression:
+\begin{equation}
+    \pderiv{U}{X} + \pderiv{V}{Y} = 0 \label{eq:nondim_continuity}
+\end{equation}
+Because both derivatives are of $O(1)$, this formally proves that setting the characteristic vertical velocity scale to $V_c \sim U_\infty (\delta/L)$ is mathematically necessary to preserve mass conservation within the thin shear layer.
+
+\subsection{Step B: Non-Dimensional Analysis of $x$-Momentum}
+Substituting the non-dimensional mappings from Equation \eqref{eq:nondim_vars} into the full $x$-momentum formulation \eqref{eq:exact_xmom} yields:
+\begin{equation}
+    \frac{U_\infty^2}{L} \left( U \pderiv{U}{X} + V \pderiv{U}{Y} \right) = -\frac{U_\infty^2}{L}\pderiv{P}{X} + \nu \left( \frac{U_\infty}{L^2} \pderivtwo{U}{X} + \frac{U_\infty}{\delta^2} \pderivtwo{U}{Y} \right)
+\end{equation}
+We isolate the inertial forces by multiplying the entire equation by $\frac{L}{U_\infty^2}$:
+\begin{equation}
+    U \pderiv{U}{X} + V \pderiv{U}{Y} = -\pderiv{P}{X} + \left[ \frac{\nu}{U_\infty L} \right] \pderivtwo{U}{X} + \left[ \frac{\nu L}{U_\infty \delta^2} \right] \pderivtwo{U}{Y} \label{eq:scaled_xmom_pre}
+\end{equation}
+Using our definition of the global Reynolds number, $Re_L = \frac{U_\infty L}{\nu}$, we rewrite Equation \eqref{eq:scaled_xmom_pre}:
+\begin{equation}
+    U \pderiv{U}{X} + V \pderiv{U}{Y} = -\pderiv{P}{X} + \frac{1}{Re_L} \pderivtwo{U}{X} + \left[ \frac{1}{Re_L} \left(\frac{L}{\delta}\right)^2 \right] \pderivtwo{U}{Y} \label{eq:scaled_xmom_final}
+\end{equation}
+
+\paragraph{The Viscous-Inertial Balance:}
+For high Reynolds number flows, $\frac{1}{Re_L} \to 0$, which causes the streamwise viscous diffusion term $\frac{1}{Re_L}\pderivtwo{U}{X}$ to vanish. However, to preserve the no-slip condition at the wall, the final normal diffusion term must remain of $O(1)$ to balance the convective terms. This structural requirement dictates that:
+\begin{equation}
+    \frac{1}{Re_L} \left(\frac{L}{\delta}\right)^2 \sim O(1)
+\end{equation}
+Isolating our microscale thickness variable through explicit algebraic steps shows:
+\begin{align}
+    \left(\frac{\delta}{L}\right)^2 &\sim \frac{1}{Re_L} \\
+    \frac{\delta}{L} &\sim \frac{1}{\sqrt{Re_L}} \label{eq:bl_scale_law}
+    \end{align}
+Equation \eqref{eq:bl_scale_law} forms the central scaling law of classical boundary layer theory, proving that the boundary layer thickness scales inversely with the square root of the Reynolds number.
+
+\subsection{Step C: Non-Dimensional Analysis of $y$-Momentum}
+Next, we substitute our variables into the wall-normal momentum relation, Equation \eqref{eq:exact_ymom}:
+\begin{equation}
+    \frac{U_\infty^2 \delta}{L^2} \left( U \pderiv{V}{X} + V \pderiv{V}{Y} \right) = -\frac{U_\infty^2}{\delta} \pderiv{P}{Y} + \nu \left( \frac{U_\infty \delta}{L^3}\pderivtwo{V}{X} + \frac{U_\infty}{L \delta}\pderivtwo{V}{Y} \right)
+\end{equation}
+To evaluate the scaling of the pressure gradient normal to the surface, we isolate $\pderiv{P}{Y}$ by multiplying the equation by $\frac{\delta}{U_\infty^2}$:
+\begin{equation}
+    \left(\frac{\delta}{L}\right)^2 \left( U \pderiv{V}{X} + V \pderiv{V}{Y} \right) = -\pderiv{P}{Y} + \frac{\nu \delta^2}{L^3 U_\infty}\pderivtwo{V}{X} + \frac{\nu}{U_\infty L}\pderivtwo{V}{Y}
+\end{equation}
+Replacing the fluid coefficients with the global Reynolds number representation yields:
+\begin{equation}
+    \left(\frac{\delta}{L}\right)^2 \left( U \pderiv{V}{X} + V \pderiv{V}{Y} \right) = -\pderiv{P}{Y} + \frac{1}{Re_L}\left(\frac{\delta}{L}\right)^2 \pderivtwo{V}{X} + \frac{1}{Re_L}\pderivtwo{V}{Y} \label{eq:scaled_ymom_final}
+\end{equation}
+Since $\frac{\delta}{L} \sim Re_L^{-1/2}$, we substitute this scale relation into Equation \eqref{eq:scaled_ymom_final} to check the magnitude of each term:
+\begin{equation}
+    \frac{1}{Re_L} \left( U \pderiv{V}{X} + V \pderiv{V}{Y} \right) = -\pderiv{P}{Y} + \frac{1}{Re_L^2}\pderivtwo{V}{X} + \frac{1}{Re_L}\pderivtwo{V}{Y}
+\end{equation}
+As $Re_L \to \infty$, every kinetic term in this expression drops out because they are of $O(Re_L^{-1})$ or smaller. This forces the wall-normal pressure gradient to zero:
+\begin{equation}
+    \pderiv{P}{Y} \approx 0 \implies \pderiv{p}{y} = 0 \label{eq:dpdy_zero}
+    \end{equation}
+
+\paragraph{Physical Implications of the Pressure Field:}
+Integrating the simplified relation \eqref{eq:dpdy_zero} across the thickness of the boundary layer from the solid wall out to the free stream yields:
+\begin{equation}
+    p(x, y) = p_e(x)
+\end{equation}
+where $p_e(x)$ denotes the static pressure of the external inviscid flow. This shows that the static pressure remains uniform across the thickness of the boundary layer. Pressure information is transmitted across the thin layer instantaneously in the wall-normal direction, meaning the pressure field inside the boundary layer is entirely dictated by the outer inviscid flow.
+
+\section{The Prandtl Boundary-Layer Equations}
+Retaining only the dominant $O(1)$ terms identified during our non-dimensional scale analysis, we assemble the steady, 2D Prandtl boundary-layer equations in dimensional form:
+\begin{align}
+    \pderiv{u}{x} + \pderiv{v}{y} &= 0 \label{eq:prandtl_continuity} \\
+    u \pderiv{u}{x} + v \pderiv{u}{y} &= -\frac{1}{\rho}\tderiv{p}{x} + \nu \pderivtwo{u}{y} \label{eq:prandtl_xmom}
+\end{align}
+Applying Euler's equation to the inviscid freestream flow at the boundary layer edge (where velocity is $U_e(x)$) allows us to replace the pressure gradient term:
+\begin{equation}
+    -\frac{1}{\rho}\tderiv{p}{x} = U_e \tderiv{U_e}{x}
+\end{equation}
+
+\subsection{The Flat Plate (Blasius) Simplification}
+For a semi-infinite flat plate aligned parallel to a completely uniform freestream flow ($U_\infty = \text{const}$), the external flow does not accelerate or decelerate along the plate surface. Hence, $U_e(x) = U_\infty$, which forces $\tderiv{U_e}{x} = 0$. The pressure gradient term vanishes ($\tderiv{p}{x} = 0$).
+
+This leaves the final, simplified system of partial differential equations for the \textbf{Blasius problem}:
+\begin{align}
+    \pderiv{u}{x} + \pderiv{v}{y} &= 0 \label{eq:blasius_continuity} \\
+    u \pderiv{u}{x} + v \pderiv{u}{y} &= \nu \pderivtwo{u}{y} \label{eq:blasius_xmom}
+\end{align}
+
+\subsection{Mathematical Character of the Equations}
+It is important to note the structural transition in the mathematical character of these equations. The exact Navier--Stokes equations are \textit{elliptic} in space, meaning that downstream pressure disturbances can propagate upstream. This requires boundary conditions to be specified simultaneously across all closed boundaries.
+
+In contrast, the Prandtl boundary-layer equations are \textit{parabolic} with respect to the streamwise coordinate $x$. Because the second-order derivative $\pderivtwo{u}{x}$ is omitted and the pressure field is imposed externally, downstream conditions cannot influence the upstream flow. This mathematically justifies solving the equations using a spatial marching technique that starts from an initial condition at $x = 0$ and advances downstream.
+
+\section{Physical Boundary Conditions}
+To close this parabolic system of partial differential equations, we apply physical boundary conditions at the solid wall ($y=0$) and at the asymptotic freestream boundary ($y \to \infty$).
+
+\subsection{At the Solid Wall Boundary ($y = 0$)}
+\begin{enumerate}
+    \item \textbf{No-Slip Condition:} Viscous forces cause the fluid molecules in direct contact with the plate to adhere to the surface, matching its velocity:
+    \begin{equation}
+        u(x, 0) = 0 \label{eq:bc_noslip}
+    \end{equation}
+    \item \textbf{No-Penetration Condition:} The plate is perfectly solid and impermeable, meaning there is no fluid mass flux passing through the wall:
+    \begin{equation}
+        v(x, 0) = 0 \label{eq:bc_nopen}
+    \end{equation}
+\end{enumerate}
+
+\subsection{At the Asymptotic Boundary Layer Edge ($y \to \infty$)}
+\begin{enumerate}
+    \item \textbf{Freestream Matching Condition:} As the normal distance from the plate becomes large relative to the boundary layer thickness, the velocity deficit vanishes and matches the uniform freestream velocity:
+    \begin{equation}
+        u(x, y \to \infty) = U_\infty \label{eq:bc_freestream}
+    \end{equation}
+\end{enumerate}
+
+\subsection{Summary Table of Boundary Conditions}
+For quick operational reference during code development, the boundary conditions of the physical system are summarized in Table~\ref{tab:bc_summary}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Physical boundary conditions for the Blasius boundary-layer equations.}
+    \label{tab:bc_summary}
+    \begin{tabular}{llcl}
+        \toprule
+        \textbf{Boundary} & \textbf{Location} & \textbf{Mathematical Form} & \textbf{Physical Justification} \\
+        \midrule
+        Solid Wall & $y = 0$ & $u = 0$ & No-slip condition due to viscous forces \\
+        Solid Wall & $y = 0$ & $v = 0$ & Impermeable surface (no penetration) \\
+        Far Field  & $y \to \infty$ & $u \to U_\infty$ & Asymptotic merging with inviscid freestream \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Summary of Derived Results and Transition to next part}
+The scaling analysis and order-of-magnitude reductions have successfully established four key conclusions:
+\begin{enumerate}
+    \item The laminar boundary layer thickness grows following the macroscale proportion $\frac{\delta}{L} \sim Re_L^{-1/2}$.
+    \item Thermodynamic static pressure remains uniform normal to the surface ($\pderiv{p}{y} = 0$), collapsing to the external inviscid pressure profile $p(x) = p_e(x)$.
+    \item The governing equations simplify from elliptic formulations to a parabolic system of partial differential equations \eqref{eq:blasius_continuity}--\eqref{eq:blasius_xmom}.
+    \item The system is bounded by zero-velocity constraints at the wall and asymptotic freestream convergence in the far field.
+\end{enumerate}
+
+Because the continuity equation must be satisfied identically across all coordinates, we can simplify this system further by introducing a continuous stream function $\psi(x,y)$, defined such that:
+\begin{equation}
+    u = \pderiv{\psi}{y}, \qquad v = -\pderiv{\psi}{x} \label{eq:stream_func_def}
+\end{equation}
+Substituting these definitions into the continuity equation \eqref{eq:blasius_continuity} satisfies mass conservation identically:
+\begin{equation}
+    \pderiv{}{x}\left(\pderiv{\psi}{y}\right) + \pderiv{}{y}\left(-\pderiv{\psi}{x}\right) = \frac{\partial^2 \psi}{\partial x \partial y} - \frac{\partial^2 \psi}{\partial y \partial x} \equiv 0
+\end{equation}
+This stream-function formulation eliminates the velocity component $v$ from our equations. It converts the governing system into a single, non-linear partial differential equation in terms of $\psi$, which serves as the starting point for the similarity transformation and the subsequent numerical solution using the Keller-Box method.
+
+\section{Motivation for Introducing a Stream Function}
+
+In the analysis of incompressible boundary-layer flows, the continuity equation
+\[
+\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = 0
+\]
+must be satisfied at every point in the flow field. Here, $u(x,y)$ denotes the streamwise velocity component and $v(x,y)$ denotes the wall-normal velocity component in a Cartesian coordinate system.
+
+Directly solving for the two velocity components $u$ and $v$ from the coupled system of the continuity equation and the boundary-layer momentum equation presents several practical challenges:
+
+\begin{itemize}
+\item \textbf{Redundancy}: The continuity equation acts as a constraint that must be enforced simultaneously with the momentum equation, increasing the complexity of numerical or analytical solution procedures.
+\item \textbf{Coupling}: The two velocity components are interdependent through the continuity constraint, complicating iterative solution methods.
+\item \textbf{Numerical issues}: Discrete approximations to both velocity fields must be carefully constructed to ensure mass conservation, especially at coarse grid resolutions.
+\end{itemize}
+
+The \textbf{stream function} $\psi(x,y)$ offers an elegant resolution to these difficulties. By introducing a single scalar function from which both velocity components can be derived, the continuity equation is automatically satisfied identically. This reduction from two dependent variables to one simplifies both the analytical treatment and the numerical implementation.
+
+For incompressible, two-dimensional flows, the stream function provides:
+
+\begin{itemize}
+\item \textbf{Automatic mass conservation}: The velocity field derived from $\psi$ satisfies continuity by construction.
+\item \textbf{Streamline visualization}: Contours of constant $\psi$ correspond to physical streamlines, providing immediate geometric insight into the flow structure.
+\item \textbf{Dimensional reduction}: The problem is reformulated in terms of a single unknown function, reducing the number of equations that must be solved.
+\end{itemize}
+
+These advantages make the stream-function formulation particularly valuable in boundary-layer theory, where analytical similarity solutions and high-accuracy numerical methods are of paramount importance.
+
+\section{Definition of the Stream Function}
+
+For an incompressible, two-dimensional flow in the $(x,y)$-plane, we define the \textbf{stream function} $\psi(x,y)$ through the relations
+\[
+u = \frac{\partial \psi}{\partial y}, \qquad v = -\frac{\partial \psi}{\partial x}
+\]
+where:
+\begin{itemize}
+\item $u$ is the velocity component in the $x$-direction (streamwise),
+\item $v$ is the velocity component in the $y$-direction (wall-normal),
+\item $\psi(x,y)$ is the stream function, a scalar field defined over the flow domain.
+\end{itemize}
+
+\subsection{Physical Meaning of $\psi$}
+
+The stream function $\psi$ represents the \textbf{volumetric flow rate per unit depth} (in the direction perpendicular to the $(x,y)$-plane) between a reference streamline and the streamline passing through the point $(x,y)$. Specifically, the difference
+\[
+\Delta \psi = \psi_2 - \psi_1
+\]
+gives the volume flux per unit depth between two streamlines where $\psi = \psi_1$ and $\psi = \psi_2$.
+
+\subsection{Units of $\psi$}
+
+Since $u$ has dimensions of $[\text{length}/\text{time}]$ and $\partial \psi / \partial y$ has dimensions of $[\psi]/[\text{length}]$, it follows that
+\[
+[\psi] = [\text{length}]^2 / [\text{time}]
+\]
+In SI units, $\psi$ is measured in $\text{m}^2/\text{s}$.
+
+\subsection{Relationship to Volumetric Flow Rate}
+
+Consider two points in the flow field at different wall-normal positions $y_1$ and $y_2$ but the same streamwise location $x$. The volumetric flow rate per unit depth between these two points is
+\[
+Q = \int_{y_1}^{y_2} u \, dy = \int_{y_1}^{y_2} \frac{\partial \psi}{\partial y} \, dy = \psi(x, y_2) - \psi(x, y_1)
+\]
+This confirms that $\psi$ directly quantifies mass transport in the flow.
+Consequently, the stream function may be viewed
+as a cumulative flow-rate coordinate. Locations
+having equal values of $\psi$ belong to the same
+streamline, while differences in $\psi$ measure
+the amount of fluid transported between streamlines.
+\section{Verification of Continuity}
+
+We now demonstrate that the velocity field defined by
+\[
+u = \frac{\partial \psi}{\partial y} \quad \text{and} \quad v = -\frac{\partial \psi}{\partial x}
+\]
+automatically satisfies the continuity equation for incompressible flow.
+
+Substituting these definitions into the continuity equation
+\[
+\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = 0
+\]
+we compute each term separately.
+
+\textbf{First term:}
+\[
+\frac{\partial u}{\partial x} = \frac{\partial}{\partial x} \left( \frac{\partial \psi}{\partial y} \right) = \frac{\partial^2 \psi}{\partial x \partial y}
+\]
+
+\textbf{Second term:}
+\[
+\frac{\partial v}{\partial y} = \frac{\partial}{\partial y} \left( -\frac{\partial \psi}{\partial x} \right) = -\frac{\partial^2 \psi}{\partial y \partial x}
+\]
+
+Summing these contributions:
+\[
+\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = \frac{\partial^2 \psi}{\partial x \partial y} - \frac{\partial^2 \psi}{\partial y \partial x}
+\]
+
+Provided that $\psi(x,y)$ is sufficiently smooth (specifically, that $\psi \in C^2$), the \textbf{equality of mixed partial derivatives} holds:
+\[
+\frac{\partial^2 \psi}{\partial x \partial y} = \frac{\partial^2 \psi}{\partial y \partial x}
+\]
+Therefore,
+\[
+\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = 0
+\]
+identically, for any choice of $\psi(x,y)$.
+
+\subsection{Significance}
+
+This result is fundamental: \textbf{the continuity equation is satisfied identically by construction}. It is no longer an independent constraint that must be solved alongside the momentum equation. Instead, once $\psi(x,y)$ is determined from the momentum equation, the velocity field $(u,v)$ is guaranteed to conserve mass. This drastically simplifies both analytical and numerical treatments of incompressible flow problems.
+
+\section{Rewrite of the Boundary-Layer Momentum Equation}
+
+The Blasius boundary-layer equation, derived under the assumptions of steady, incompressible, two-dimensional flow over a flat plate with zero pressure gradient, is
+\[
+u\frac{\partial u}{\partial x} + v\frac{\partial u}{\partial y} = \nu \frac{\partial^2 u}{\partial y^2}
+\]
+where $\nu$ is the kinematic viscosity of the fluid.
+
+We now reformulate this equation in terms of the stream function $\psi(x,y)$.
+
+\subsection{Step 1: Express velocity components in terms of $\psi$}
+
+Using the definitions
+\[
+u = \frac{\partial \psi}{\partial y} \equiv \psi_y, \qquad v = -\frac{\partial \psi}{\partial x} \equiv -\psi_x
+\]
+we adopt the subscript notation for partial derivatives for compactness.
+
+\subsection{Step 2: Compute derivatives of $u$}
+
+The momentum equation requires the following derivatives of $u$:
+\[
+\frac{\partial u}{\partial x} = \frac{\partial}{\partial x} \left( \psi_y \right) = \psi_{xy}, \quad
+\frac{\partial u}{\partial y} = \psi_{yy}, \quad
+\frac{\partial^2 u}{\partial y^2} = \psi_{yyy}
+\]
+
+\subsection{Step 3: Substitute into the momentum equation}
+
+The left-hand side becomes
+\[
+u\frac{\partial u}{\partial x} + v\frac{\partial u}{\partial y} = \psi_y \cdot \psi_{xy} + (-\psi_x) \cdot \psi_{yy} = \psi_y \psi_{xy} - \psi_x \psi_{yy}
+\]
+
+The right-hand side is
+\[
+\nu \frac{\partial^2 u}{\partial y^2} = \nu \psi_{yyy}
+\]
+
+\subsection{Step 4: Final form of the equation}
+
+Equating the left- and right-hand sides, we obtain the \textbf{stream-function formulation of the Blasius boundary-layer equation}:
+\[
+\psi_y \psi_{xy} - \psi_x \psi_{yy} = \nu \psi_{yyy}
+\]
+This is a \textbf{nonlinear, third-order partial differential equation} in the single unknown function $\psi(x,y)$.
+Unlike the original boundary-layer formulation,
+which involves two velocity components,
+the stream-function equation contains only a
+single dependent variable. Nevertheless,
+the equation remains nonlinear and retains
+the essential physical balance between
+convective transport and viscous diffusion.
+\section{Final Stream-Function Form}
+
+The governing equation for the stream function in the Blasius boundary-layer problem is
+\[
+\boxed{\psi_y \psi_{xy} - \psi_x \psi_{yy} = \nu \psi_{yyy}}
+\]
+
+\subsection{Discussion}
+
+\begin{itemize}
+\item \textbf{Nonlinearity}: The equation is nonlinear due to the products $\psi_y \psi_{xy}$ and $\psi_x \psi_{yy}$, which represent the convective acceleration terms in the original momentum equation. This nonlinearity is intrinsic to the Navier-Stokes equations and cannot be eliminated by the stream-function transformation.
+\item \textbf{Order of the equation}: The highest derivative appearing is $\psi_{yyy}$, making this a third-order PDE. The order has increased from second-order in the velocity formulation because the stream function must be differentiated to recover velocity.
+\item \textbf{Reduction of variables}: Despite the increase in derivative order, we have achieved a significant simplification: the problem now involves a single unknown function $\psi(x,y)$ rather than two velocity components $u(x,y)$ and $v(x,y)$. Moreover, the continuity equation has been eliminated entirely.
+\item \textbf{Difficulty of direct solution}: Although the stream-function formulation is more compact, the equation remains a nonlinear PDE in two independent variables $(x,y)$. Direct analytical or numerical solution of this equation is still formidable. This motivates the search for \textbf{similarity solutions}, in which the partial differential equation can be reduced to an ordinary differential equation through an appropriate transformation.
+\end{itemize}
+
+\section{Transformation of Boundary Conditions}
+
+The physical boundary conditions for the Blasius boundary-layer problem are:
+
+\begin{enumerate}
+\item \textbf{No-slip condition at the wall} ($y=0$):
+\[
+u(x,0) = 0 \quad \text{and} \quad v(x,0) = 0
+\]
+\item \textbf{Matching to the freestream} as $y \to \infty$:
+\[
+u(x,\infty) = U_\infty
+\]
+where $U_\infty$ is the freestream velocity, a constant.
+\end{enumerate}
+
+\subsection{Condition 1a: $u(x,0) = 0$}
+
+From the definition $u = \psi_y$, the condition $u(x,0) = 0$ becomes
+\[
+\frac{\partial \psi}{\partial y}(x,0) = 0
+\]
+
+\subsection{Condition 1b: $v(x,0) = 0$}
+
+From $v = -\psi_x$, the condition $v(x,0) = 0$ implies
+\[
+\frac{\partial \psi}{\partial x}(x,0) = 0
+\]
+Consequently, $\psi(x,0)$ must be a constant for all $x$. Without loss of generality, we can set this constant to zero:
+\[
+\psi(x,0) = 0
+\]
+
+\subsection{Summary of wall boundary conditions}
+
+At $y = 0$:
+\[
+\boxed{\psi(x,0) = 0} \quad \text{and} \quad \boxed{\frac{\partial \psi}{\partial y}(x,0) = 0}
+\]
+
+\subsection{Condition 2: $u(x,\infty) = U_\infty$}
+
+As $y \to \infty$,
+\[
+\frac{\partial \psi}{\partial y}(x,\infty) = U_\infty
+\]
+
+\subsection{Summary of boundary conditions in stream-function form}
+
+The complete set of boundary conditions for $\psi(x,y)$ is:
+\[
+\boxed{
+\begin{aligned}
+\psi(x,0) &= 0 \\[6pt]
+\frac{\partial \psi}{\partial y}(x,0) &= 0 \\[6pt]
+\frac{\partial \psi}{\partial y}(x,\infty) &= U_\infty
+\end{aligned}
+}
+\]
+
+\section{Physical Interpretation}
+
+\subsection{Streamlines as contours of constant $\psi$}
+
+Contours of constant $\psi$ are streamlines.
+
+\subsection{Flow rate between two streamlines}
+
+The difference $\Delta \psi = \psi_2 - \psi_1$ gives the volumetric flow rate per unit depth between two streamlines.
+
+\subsection{Advantages in boundary-layer theory and CFD}
+
+The stream-function formulation offers several practical advantages:
+\begin{enumerate}
+\item Dimensional reduction
+\item Automatic satisfaction of continuity
+\item Streamline visualization
+\item Compatibility with similarity methods
+\item Well-posed boundary conditions
+\end{enumerate}
+ 
+\section{Motivation for Similarity Solutions}
+
+In the study of laminar boundary layers over a flat plate, the governing equations are derived from the steady, incompressible, two-dimensional Navier–Stokes equations under the boundary-layer approximations. Introducing the stream function $\psi(x, y)$, defined such that the physical velocity components automatically satisfy the continuity equation via $u = \frac{\partial \psi}{\partial y}$ and $v = -\frac{\partial \psi}{\partial x}$, the momentum equation reduces to a single, highly non-linear, third-order partial differential equation (PDE):
+\begin{equation}
+\psi_y \psi_{xy} - \psi_x \psi_{yy} = \nu \psi_{yyy}
+\end{equation}
+Directly solving this PDE is an exceptionally difficult mathematical endeavor. The non-linear convective terms are strongly coupled across two independent spatial coordinates: the streamwise coordinate $x$ and the wall-normal coordinate $y$. Analytical solutions for such non-linear PDEs are generally unavailable, and direct numerical solutions require sophisticated grid-generation strategies to resolve the rapid variations occurring near the solid wall.
+
+To overcome this challenge, we leverage the physical concept of \textbf{self-similarity}. For a flat plate with zero pressure gradient, observations and physical reasoning reveal that the velocity profiles $u(x,y)$ at different streamwise positions $x$ are geometrically similar. That is, they differ only by a local scale factor proportional to the growth of the local boundary layer thickness $\delta(x)$. When the velocity profile is normalized by the freestream velocity $U_\infty$ and plotted against a normalized wall-normal coordinate scaled by $\delta(x)$, the profiles from all streamwise locations collapse perfectly into a single, universal curve.
+
+The mathematical objective of a similarity transformation is to formalize this physical insight. By mapping the two independent variables $(x, y)$ into a single, optimized, dimensionless independent coordinate $\eta(x,y)$, we transform the non-linear PDE into a non-linear ordinary differential equation (ODE). This reduction in dimensionality drastically simplifies the mathematical structure and establishes the direct foundation for robust numerical discretization techniques, such as the Keller–Box method.
+
+\section{Definition of the Generalized Similarity Variables}
+
+To establish a flexible mathematical framework suitable for advanced numerical coordinate stretching, we define the generalized dimensionless similarity coordinate $\eta(x,y)$ by introducing a strictly positive scaling parameter $\alpha$ ($\alpha > 0$):
+\begin{equation}
+\eta(x, y) = \sqrt{\frac{U_\infty}{\alpha \nu x}} \, y
+\end{equation}
+
+\subsection{Dimensional Analysis of $\eta$}
+
+To verify that $\eta$ is strictly dimensionless, we analyze the fundamental dimensions of its constituent variables in the Length-Mass-Time ($\text{L, M, T}$) system:
+\begin{itemize}
+\item Wall-normal coordinate: $[y] = \text{L}$
+\item Streamwise coordinate: $[x] = \text{L}$
+\item Freestream velocity: $[U_\infty] = \text{L}\cdot\text{T}^{-1}$
+\item Kinematic viscosity: $[\nu] = \text{L}^2\cdot\text{T}^{-1}$
+\item Coordinate stretching parameter: $[\alpha] = 1$ (dimensionless)
+\end{itemize}
+
+Substituting these dimensions into the expression for $\eta$ yields:
+\begin{equation}
+[\eta] = \left[ \sqrt{\frac{\text{L}\cdot\text{T}^{-1}}{1 \cdot \left(\text{L}^2\cdot\text{T}^{-1}\right) \cdot \text{L}}} \right] \cdot \text{L}
+\end{equation}
+\begin{equation}
+[\eta] = \left[ \sqrt{\frac{\text{L}\cdot\text{T}^{-1}}{\text{L}^3\cdot\text{T}^{-1}}} \right] \cdot \text{L} = \left[ \sqrt{\frac{1}{\text{L}^2}} \right] \cdot \text{L} = \text{L}^{-1} \cdot \text{L} = 1
+\end{equation}
+
+This proves that $\eta$ is strictly dimensionless. The generalized scaling parameter $\alpha$ acts as an adjustable coordinate stretching factor. In numerical implementations like the Keller–Box method, varying $\alpha$ alters the distribution and mapping of the computational grid nodes relative to the physical boundary layer, optimizing solver accuracy and convergence behavior.
+
+\subsection{Parameterized Stream Function}
+
+Correspondingly, we define the parameterized stream function $\psi(x, y)$ in terms of a dimensionless stream function $f(\eta)$ as follows:
+\begin{equation}
+\psi(x, y) = \sqrt{\nu x U_\infty} \, f(\eta)
+\end{equation}
+
+We verify the dimensions of the stream function coefficient:
+\begin{equation}
+[\sqrt{\nu x U_\infty}] = \left[ \left( \left(\text{L}^2\cdot\text{T}^{-1}\right) \cdot \text{L} \cdot \left(\text{L}\cdot\text{T}^{-1}\right) \right)^{1/2} \right] = \left[ \left( \text{L}^4\cdot\text{T}^{-2} \right)^{1/2} \right] = \text{L}^2\cdot\text{T}^{-1}
+\end{equation}
+
+Because the physical stream function $\psi$ possesses the dimension of volumetric flow rate per unit depth, $[\psi] = \text{L}^2\cdot\text{T}^{-1}$, the operational coefficient $\sqrt{\nu x U_\infty}$ fully accounts for the physical dimensions. Consequently, the function $f(\eta)$ is proven to be strictly dimensionless ($[f] = 1$).
+
+\section{Step-by-Step Derivation of Physical Velocity Components}
+
+\subsection{Streamwise Velocity Component ($u$)}
+
+The physical streamwise velocity component is defined by the partial derivative of the stream function with respect to $y$. Applying the multi-variable chain rule, we write:
+\begin{equation}
+u(x, y) = \frac{\partial \psi}{\partial y} = \frac{\partial \psi}{\partial \eta} \frac{\partial \eta}{\partial y}
+\end{equation}
+
+First, we evaluate the partial derivative of $\psi$ with respect to $\eta$, treating $x$ as a constant:
+\begin{equation}
+\frac{\partial \psi}{\partial \eta} = \frac{\partial}{\partial \eta} \left[ \sqrt{\nu x U_\infty} \, f(\eta) \right] = \sqrt{\nu x U_\infty} \, f'(\eta)
+\end{equation}
+where $f'(\eta) = \frac{df}{d\eta}$. Next, we compute the explicit partial derivative of $\eta$ with respect to $y$, treating $x$ as a constant:
+\begin{equation}
+\frac{\partial \eta}{\partial y} = \frac{\partial}{\partial y} \left( \sqrt{\frac{U_\infty}{\alpha \nu x}} \, y \right) = \sqrt{\frac{U_\infty}{\alpha \nu x}}
+\end{equation}
+
+Now, we substitute both expressions back into the chain rule formulation:
+\begin{equation}
+u(x, y) = \left( \sqrt{\nu x U_\infty} \, f'(\eta) \right) \cdot \left( \sqrt{\frac{U_\infty}{\alpha \nu x}} \right)
+\end{equation}
+
+Combining the algebraic terms under a unified radical gives:
+\begin{equation}
+u(x, y) = \sqrt{\frac{\nu x U_\infty U_\infty}{\alpha \nu x}} \, f'(\eta)
+\end{equation}
+
+Canceling the common product factors $\nu$ and $x$ within the numerator and denominator yields the final exact expression for the streamwise velocity:
+\begin{equation}
+u(x, y) = \frac{U_\infty}{\sqrt{\alpha}} \, f'(\eta)
+\end{equation}
+
+\subsection{Wall-Normal Velocity Component ($v$)}
+
+The physical wall-normal velocity component is defined by the negative partial derivative of the stream function with respect to $x$. Expressing $\psi(x, y)$ explicitly as a function of independent components, we write:
+\begin{equation}
+\psi(x, y) = \sqrt{\nu U_\infty} \, x^{1/2} \, f(\eta)
+\end{equation}
+
+Applying the product rule to differentiate with respect to $x$ yields:
+\begin{equation}
+v(x, y) = -\frac{\partial \psi}{\partial x} = -\sqrt{\nu U_\infty} \left[ \frac{\partial}{\partial x}\left(x^{1/2}\right) \cdot f(\eta) + x^{1/2} \cdot \frac{\partial}{\partial x}\left(f(\eta)\right) \right]
+\end{equation}
+
+The first derivative term inside the brackets is:
+\begin{equation}
+\frac{\partial}{\partial x}\left(x^{1/2}\right) = \frac{1}{2} x^{-1/2}
+\end{equation}
+
+To evaluate the second term inside the brackets, we apply the chain rule to $f(\eta)$ with respect to $x$:
+\begin{equation}
+\frac{\partial}{\partial x}\left(f(\eta)\right) = \frac{df}{d\eta} \frac{\partial \eta}{\partial x} = f'(\eta) \frac{\partial \eta}{\partial x}
+\end{equation}
+
+We isolate and compute $\frac{\partial \eta}{\partial x}$ explicitly by rewriting $\eta$ using exponent notation:
+\begin{equation}
+\eta = y \sqrt{\frac{U_\infty}{\alpha \nu}} \, x^{-1/2}
+\end{equation}
+\begin{equation}
+\frac{\partial \eta}{\partial x} = y \sqrt{\frac{U_\infty}{\alpha \nu}} \left( -\frac{1}{2} x^{-3/2} \right) = -\frac{1}{2x} \left( y \sqrt{\frac{U_\infty}{\alpha \nu}} x^{-1/2} \right)
+\end{equation}
+
+Recognizing that the terms inside the parentheses perfectly reconstruct the definition of $\eta$, we simplify the derivative to:
+\begin{equation}
+\frac{\partial \eta}{\partial x} = -\frac{\eta}{2x}
+\end{equation}
+
+Substituting this result back into the chain rule derivative of $f(\eta)$ yields:
+\begin{equation}
+\frac{\partial}{\partial x}\left(f(\eta)\right) = f'(\eta) \left( -\frac{\eta}{2x} \right) = -\frac{\eta}{2x} f'(\eta)
+\end{equation}
+
+Now, we substitute both intermediate derivative terms back into the complete product rule framework for $v$:
+\begin{equation}
+v(x, y) = -\sqrt{\nu U_\infty} \left[ \frac{1}{2} x^{-1/2} f(\eta) + x^{1/2} \left( -\frac{\eta}{2x} f'(\eta) \right) \right]
+\end{equation}
+
+Distributing the terms and simplifying the exponents ($x^{1/2} \cdot x^{-1} = x^{-1/2}$):
+\begin{equation}
+v(x, y) = -\sqrt{\nu U_\infty} \left[ \frac{1}{2\sqrt{x}} f(\eta) - \frac{\eta}{2\sqrt{x}} f'(\eta) \right]
+\end{equation}
+
+Factoring out the shared denominator term $2\sqrt{x}$ gives:
+\begin{equation}
+v(x, y) = -\frac{1}{2} \sqrt{\frac{\nu U_\infty}{x}} \left[ f(\eta) - \eta f'(\eta) \right]
+\end{equation}
+
+Distributing the negative sign through the brackets yields the final exact expression for the wall-normal velocity:
+\begin{equation}
+v(x, y) = \frac{1}{2} \sqrt{\frac{\nu U_\infty}{x}} \left( \eta f'(\eta) - f(\eta) \right)
+\end{equation}
+
+\section{Step-by-Step Derivation of Velocity Derivatives}
+
+\subsection{Derivation of $\frac{\partial u}{\partial x}$}
+
+We apply the chain rule to the expression for $u(x,y)$:
+\begin{equation}
+\frac{\partial u}{\partial x} = \frac{\partial}{\partial x} \left( \frac{U_\infty}{\sqrt{\alpha}} f'(\eta) \right) = \frac{U_\infty}{\sqrt{\alpha}} \frac{\partial}{\partial x}\left(f'(\eta)\right) = \frac{U_\infty}{\sqrt{\alpha}} f''(\eta) \frac{\partial \eta}{\partial x}
+\end{equation}
+
+Substituting our previously derived expression $\frac{\partial \eta}{\partial x} = -\frac{\eta}{2x}$:
+\begin{equation}
+\frac{\partial u}{\partial x} = \frac{U_\infty}{\sqrt{\alpha}} f''(\eta) \left( -\frac{\eta}{2x} \right) = -\frac{U_\infty \eta}{2\sqrt{\alpha} x} f''(\eta)
+\end{equation}
+
+\subsection{Derivation of $\frac{\partial u}{\partial y}$}
+
+We apply the chain rule to differentiate $u(x,y)$ with respect to $y$:
+\begin{equation}
+\frac{\partial u}{\partial y} = \frac{\partial}{\partial y} \left( \frac{U_\infty}{\sqrt{\alpha}} f'(\eta) \right) = \frac{U_\infty}{\sqrt{\alpha}} f''(\eta) \frac{\partial \eta}{\partial y}
+\end{equation}
+
+Substituting our previously derived expression $\frac{\partial \eta}{\partial y} = \sqrt{\frac{U_\infty}{\alpha \nu x}}$:
+\begin{equation}
+\frac{\partial u}{\partial y} = \frac{U_\infty}{\sqrt{\alpha}} f''(\eta) \left( \sqrt{\frac{U_\infty}{\alpha \nu x}} \right) = \frac{U_\infty^{3/2}}{\alpha \sqrt{\nu x}} f''(\eta)
+\end{equation}
+
+\subsection{Derivation of the Second Derivative $\frac{\partial^2 u}{\partial y^2}$}
+
+We differentiate $\frac{\partial u}{\partial y}$ once more with respect to $y$, treating $x$ as a constant:
+\begin{equation}
+\frac{\partial^2 u}{\partial y^2} = \frac{\partial}{\partial y} \left( \frac{U_\infty^{3/2}}{\alpha \sqrt{\nu x}} f''(\eta) \right) = \frac{U_\infty^{3/2}}{\alpha \sqrt{\nu x}} \frac{\partial}{\partial y}\left(f''(\eta)\right) = \frac{U_\infty^{3/2}}{\alpha \sqrt{\nu x}} f'''(\eta) \frac{\partial \eta}{\partial y}
+\end{equation}
+
+Substituting $\frac{\partial \eta}{\partial y} = \sqrt{\frac{U_\infty}{\alpha \nu x}}$:
+\begin{equation}
+\frac{\partial^2 u}{\partial y^2} = \frac{U_\infty^{3/2}}{\alpha \sqrt{\nu x}} f'''(\eta) \left( \sqrt{\frac{U_\infty}{\alpha \nu x}} \right) = \frac{U_\infty^2}{\alpha^{3/2} \nu x} f'''(\eta)
+\end{equation}
+
+\section{Substitution and Reduction to the Generalized Blasius Equation}
+
+The steady, two-dimensional boundary-layer momentum equation for a flat plate with zero pressure gradient is given by:
+\begin{equation}
+u \frac{\partial u}{\partial x} + v \frac{\partial u}{\partial y} = \nu \frac{\partial^2 u}{\partial y^2}
+\end{equation}
+
+We now substitute our expressions for the velocity fields and their derivatives into the momentum equation.
+
+\subsection{Expansion of Convective Terms (Left-Hand Side)}
+
+First, we construct the first convective term, $u \frac{\partial u}{\partial x}$:
+\begin{equation}
+u \frac{\partial u}{\partial x} = \left( \frac{U_\infty}{\sqrt{\alpha}} f' \right) \left( -\frac{U_\infty \eta}{2\sqrt{\alpha} x} f'' \right) = -\frac{U_\infty^2 \eta}{2 \alpha x} f' f''
+\end{equation}
+
+Next, we construct the second convective term, $v \frac{\partial u}{\partial y}$:
+\begin{equation}
+v \frac{\partial u}{\partial y} = \left[ \frac{1}{2} \sqrt{\frac{\nu U_\infty}{x}} \left( \eta f' - f \right) \right] \left[ \frac{U_\infty^{3/2}}{\alpha \sqrt{\nu x}} f'' \right]
+\end{equation}
+
+Grouping the algebraic coefficients outside the functions:
+\begin{equation}
+v \frac{\partial u}{\partial y} = \frac{U_\infty^2}{2 \alpha x} \left( \eta f' - f \right) f''
+\end{equation}
+
+Distributing the function terms yields:
+\begin{equation}
+v \frac{\partial u}{\partial y} = \frac{U_\infty^2 \eta}{2 \alpha x} f' f'' - \frac{U_\infty^2}{2 \alpha x} f f''
+\end{equation}
+
+Now, we add the two convective terms to find the net convective acceleration on the Left-Hand Side (LHS):
+\begin{equation}
+\text{LHS} = u \frac{\partial u}{\partial x} + v \frac{\partial u}{\partial y} = -\frac{U_\infty^2}{2 \alpha x} f f''
+\end{equation}
+
+\subsection{Viscous Term Simplification (Right-Hand Side)}
+
+Now, we evaluate the Right-Hand Side (RHS) of the momentum equation, $\nu \frac{\partial^2 u}{\partial y^2}$:
+\begin{equation}
+\text{RHS} = \nu \left( \frac{U_\infty^2}{\alpha^{3/2} \nu x} f''' \right) = \frac{U_\infty^2}{\alpha^{3/2} x} f'''
+\end{equation}
+
+\subsection{Equating LHS and RHS to Achieve Similarity}
+
+We equate our simplified LHS and RHS expressions:
+\begin{equation}
+-\frac{U_\infty^2}{2 \alpha x} f f'' = \frac{U_\infty^2}{\alpha^{3/2} x} f'''
+\end{equation}
+
+To isolate the highest-order derivative $f'''$, we divide both sides of the equation by the coefficient $\frac{U_\infty^2}{\alpha^{3/2} x}$:
+\begin{equation}
+f''' = -\frac{\sqrt{\alpha}}{2} f f''
+\end{equation}
+
+Rearranging all terms onto the left side yields the final \textbf{Generalized Blasius Equation}:
+\begin{equation}
+f''' + \frac{\sqrt{\alpha}}{2} f f'' = 0
+\end{equation}
+
+Because all physical dimensional parameters ($U_\infty, \nu, x$) vanished completely during this algebraic reduction, we have rigorously proven that the transformation achieves complete mathematical similarity.
+
+\section{Mapping of Boundary Conditions to Similarity Space}
+
+To formulate a complete boundary value problem (BVP), the physical boundary conditions must be transformed into similarity space using our generalized variables.
+
+\subsection{At the Solid Wall ($y = 0$)}
+
+Evaluating the similarity coordinate at the wall surface:
+\begin{equation}
+\eta(x, 0) = \sqrt{\frac{U_\infty}{\alpha \nu x}} \cdot (0) = 0
+\end{equation}
+
+\begin{itemize}
+\item \textbf{No-Slip Boundary Condition:} The fluid velocity matching the stationary wall implies $u(x,0) = 0$. Using our velocity relation:
+\begin{equation}
+u(x,0) = \frac{U_\infty}{\sqrt{\alpha}} f'(0) = 0 \implies f'(0) = 0
+\end{equation}
+\item \textbf{No-Penetration Boundary Condition:} An impermeable wall implies $v(x,0) = 0$. Using our normal velocity relation:
+\begin{equation}
+v(x,0) = \frac{1}{2} \sqrt{\frac{\nu U_\infty}{x}} \left( 0 \cdot f'(0) - f(0) \right) = 0 \implies f(0) = 0
+\end{equation}
+\end{itemize}
+
+\subsection{At the Boundary Layer Edge ($y \to \infty$)}
+
+Evaluating the similarity coordinate at the freestream limit:
+\begin{equation}
+\lim_{y \to \infty} \eta(x,y) = \infty
+\end{equation}
+
+\begin{itemize}
+\item \textbf{Freestream Matching Condition:} The streamwise velocity must transition smoothly to the uniform outer freestream velocity, requiring $\lim_{y \to \infty} u(x,y) = U_\infty$. Using our velocity relation:
+\begin{equation}
+\frac{U_\infty}{\sqrt{\alpha}} f'(\infty) = U_\infty \implies f'(\infty) = \sqrt{\alpha}
+\end{equation}
+\end{itemize}
+
+\subsection{The Final Closed Boundary Value Problem (BVP)}
+
+Combining the transformed ordinary differential equation and its corresponding boundary values, we state the complete closed system:
+\begin{equation}
+\begin{gathered}
+f''' + \frac{\sqrt{\alpha}}{2} f f'' = 0 \\
+f(0) = 0, \quad f'(0) = 0, \quad f'(\infty) = \sqrt{\alpha}
+\end{gathered}
+\end{equation}
+
+\section{Physical Interpretation of the BVP Variables}
+
+The functional terms of the generalized BVP correspond directly to primary physical characteristics of the boundary layer:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{p{3.2cm} p{3.8cm} p{7cm}}
+\toprule
+\textbf{Variable} & \textbf{Mathematical Term} & \textbf{Physical Interpretation} \\
+\midrule
+Stream Function 
+& $f(\eta)$ 
+& Proportional to the non-dimensional mass flux inside the boundary layer. \\
+
+Velocity Profile 
+& $f'(\eta)$ 
+& Directly scales the physical streamwise velocity: $\frac{u}{U_\infty} = \frac{1}{\sqrt{\alpha}} f'(\eta)$. \\
+
+Shear Stress Profile 
+& $f''(\eta)$ 
+& Proportional to the local fluid shear stress $\tau(x,y)$ across the layer. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under standard conditions without coordinate manipulation ($\alpha = 1$), the system reduces to the classical Blasius equation:
+\begin{equation}
+f''' + \frac{1}{2} f f'' = 0, \quad f(0)=0, \, f'(0)=0, \, f'(\infty)=1
+\end{equation}
+\section{The Keller--Box Numerical Methodology}
+
+The Keller--Box method, pioneered by Herbert Keller, is an implicit, second-order accurate finite-difference technique specifically designed for solving parabolic boundary-layer equations. While traditional higher-order finite-difference schemes rely on wide computational stencils that introduce complexities at physical boundaries, the Keller--Box method reformulates the governing differential equations into a highly compact, localized system.
+
+\subsection{The Core Mathematical Philosophy}
+The fundamental principle of the Keller--Box method is the systematic reduction of higher-order differential equations to an equivalent system of first-order equations. By introducing auxiliary variables to represent lower-order derivatives, all second- and higher-order spatial derivatives are mathematically eliminated.
+
+This restructuring allows the numerical discretization to be confined entirely to a single, compact computational cell (referred to as a ``box'').
+
+\subsection{Unique Computational Advantages}
+This mathematical formulation offers several distinct advantages over standard finite-difference methods:
+\begin{itemize}
+\item \textbf{Implicit Second-Order Accuracy on Arbitrary Meshes:} By utilizing central finite-differences evaluated precisely at the midpoints of adjacent mesh intervals, the method achieves $\mathcal{O}(h_j^2)$ accuracy. This second-order precision is unconditionally preserved even on highly non-uniform, geometrically stretched meshes optimized for resolving steep velocity gradients near solid walls.
+\item \textbf{Compact Numerical Stencil:} Because the transformed governing system is strictly first-order, the numerical stencil spans only two adjacent grid points ($\eta_{j}$ and $\eta_{j-1}$). This eliminates the need for fictitious or extrapolated nodes outside the physical boundaries, allowing boundary conditions to be implemented naturally and exactly at the physical domain limits.
+\item \textbf{Robust Convergence:} The fully implicit nature of the algorithm ensures exceptional numerical stability and rapid quadratic convergence characteristics when dealing with highly non-linear boundary-layer flows.
+\end{itemize}
+
+\section{First-Order Reduction of the Classical Blasius ODE}
+We begin with the classical, non-linear, third-order Blasius ordinary differential equation derived via similarity transformation (where the coordinate stretching parameter is set to $\alpha = 1$):
+\begin{equation}
+f''' + \frac{1}{2} f f'' = 0 \label{eq:classical_blasius_ode}
+\end{equation}
+where $f = f(\eta)$ is the dimensionless stream function, and primes denote differentiation with respect to the similarity variable $\eta$.
+
+To transform this third-order equation into a coupled system of three first-order ordinary differential equations, we systematically introduce auxiliary variables:
+
+\paragraph{Step 1: Streamwise Velocity Variable ($u$)}
+We define the variable $u(\eta)$ to represent the first derivative of the stream function $f$ with respect to $\eta$, which corresponds directly to the dimensionless streamwise velocity:
+\begin{equation}
+\frac{\mathrm{d} f}{\mathrm{d}\eta} = u \label{eq:red_sys1}
+\end{equation}
+
+\paragraph{Step 2: Shear Stress Variable ($v$)}
+We define the second auxiliary variable $v(\eta)$ to represent the derivative of $u(\eta)$ with respect to $\eta$, which mathematically equates to the second derivative of the stream function $f$:
+\begin{equation}
+\frac{\mathrm{d} u}{\mathrm{d}\eta} = v \quad \implies \quad \frac{\mathrm{d}^2 f}{\mathrm{d}\eta^2} = v \label{eq:red_sys2}
+\end{equation}
+
+\paragraph{Step 3: Expressing the Higher-Order Terms}
+Using these definitions, the third-order derivative $f'''$ is expressed directly as the first derivative of the shear stress auxiliary variable:
+\begin{equation}
+f''' = \frac{\mathrm{d} v}{\mathrm{d}\eta}
+\end{equation}
+
+\paragraph{Step 4: Assembling the First-Order System}
+Substituting these auxiliary relations back into the classical Blasius ODE (Eq.~\eqref{eq:classical_blasius_ode}) yields the final, coupled, non-linear first-order system of three ordinary differential equations:
+\begin{align}
+\frac{\mathrm{d} f}{\mathrm{d}\eta} &= u \label{eq:kb_sys_eq1} \\
+\frac{\mathrm{d} u}{\mathrm{d}\eta} &= v \label{eq:kb_sys_eq2} \\
+\frac{\mathrm{d} v}{\mathrm{d}\eta} &= -\frac{1}{2} f v \label{eq:kb_sys_eq3}
+\end{align}
+
+\section{Physical and Mathematical Interpretation of the State Vector}
+By reducing the system, we map the local state of the boundary layer into a single, three-component state vector $\mathbf{w}(\eta)$, defined as:
+\begin{equation}
+\mathbf{w}(\eta) = \begin{bmatrix} f(\eta) \\ v(\eta) \\ u(\eta) \end{bmatrix} \label{eq:state_vector}
+\end{equation}
+
+This specific ordering—starting from the stream function $f$, followed by its first derivative $u$, and concluding with its second derivative $v$—is mathematically essential. It ensures a direct, sequential correspondence with the physical derivatives and aligns with the correction vector $\bm{\delta}_j = [\delta f_j, \delta v_j, \delta u_j]^T$ used in the block-tridiagonal elimination algorithm. Each component of the state vector corresponds to a fundamental hydrodynamic property, detailed in Table~\ref{tab:aux_vars}.
+
+\begin{table}[htbp]
+\centering
+\caption{Physical and mathematical interpretation of the Keller--Box auxiliary variables.}
+\label{tab:aux_vars}
+\begin{tabular}{llp{9.5cm}}
+\toprule
+\textbf{Variable} & \textbf{Definition} & \textbf{Physical Interpretation in the Boundary Layer} \\
+\midrule
+$f(\eta)$ & $f$ & \textbf{Dimensionless Stream Function:} Governs the conservation of mass and tracks fluid volume/mass flux across the boundary layer. \\[4pt]
+$u(\eta)$ & $\frac{\mathrm{d} f}{\mathrm{d}\eta}$ & \textbf{Streamwise Velocity Profile:} Represents the local parallel velocity component normalized by the freestream velocity ($u = U/U_\infty$). \\[4pt]
+$v(\eta)$ & $\frac{\mathrm{d}^2 f}{\mathrm{d}\eta^2}$ & \textbf{Shear Stress Metric:} Represents the normal gradient of the streamwise velocity ($\frac{\mathrm{d} u}{\mathrm{d}\eta}$). It is directly proportional to the local viscous shear stress ($\tau$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Structural Advantage: Direct Computation of Wall Shear Stress}
+In traditional higher-order boundary-layer formulations, the wall shear stress ($\tau_w$) must be calculated as a post-processing step after solving the velocity field. This is typically achieved by applying one-sided numerical differentiation schemes (such as forward differences) to the velocity field:
+\begin{equation}
+\tau_w \propto \left. \frac{\mathrm{d} u}{\mathrm{d}\eta} \right|_{\eta=0}
+\end{equation}
+This secondary numerical differentiation step introduces truncation errors and compromises the accuracy of the wall shear stress calculation.
+
+In contrast, the Keller--Box formulation treats the velocity derivative $v(\eta)$ as a primary dependent variable solved for directly within the coupled first-order system. Consequently, the exact value representing the wall shear stress metric is obtained immediately from the converged solution at the wall node:
+\begin{equation}
+v_0 = v(0) \equiv f''(0)
+\end{equation}
+This eliminates post-computation numerical approximations, preserving the second-order accuracy of the skin friction calculations.
+
+\section{Transformation of Boundary Conditions}
+To solve this first-order system as a well-posed Boundary Value Problem (BVP), the physical boundary conditions must be explicitly mapped onto our state-space variables at the solid wall ($\eta = 0$) and at the asymptotic edge of the boundary layer ($\eta \to \eta_{\infty}$).
+
+\subsection{Boundary Mapping at the Wall ($\eta = 0$)}
+\begin{itemize}
+\item \textbf{No-Penetration Condition:} The solid wall is impermeable, meaning the wall-normal velocity component is zero. This dictates that the stream function vanishes at the surface:
+\begin{equation}
+f(0) = 0
+\end{equation}
+\item \textbf{No-Slip Condition:} Viscous forces cause the fluid molecules adjacent to the solid plate to stick to it, meaning the streamwise velocity component is zero:
+\begin{equation}
+u(0) = 0
+\end{equation}
+\end{itemize}
+
+\subsection{Boundary Mapping at the Freestream ($\eta \to \eta_{\infty}$)}
+\begin{itemize}
+\item \textbf{Freestream Matching Condition:} As the normal distance from the plate approaches infinity, the viscous velocity deficit vanishes, and the profile smoothly transitions to the uniform freestream velocity:
+\begin{equation}
+u(\eta_{\infty}) = 1
+\end{equation}
+\end{itemize}
+
+\subsection{Complete Vector-Matrix BVP Formulation}
+Compiling the differential equations and their mapped boundary conditions, the entire problem is expressed in a compact, non-linear vector-matrix format:
+\begin{equation}
+\frac{\mathrm{d}}{\mathrm{d}\eta} \begin{bmatrix} f \\ v \\ u \end{bmatrix} = \begin{bmatrix} u \\ -\frac{1}{2} f v \\ v \end{bmatrix}
+\end{equation}
+subject to the split boundary conditions:
+\begin{equation}
+\mathbf{B}_0(\mathbf{w}(0)) = \begin{bmatrix} f(0) \\ u(0) \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}, \quad
+\mathbf{B}_\infty(\mathbf{w}(\eta_\infty)) = \begin{bmatrix} u(\eta_{\infty}) \end{bmatrix} = \begin{bmatrix} 1 \end{bmatrix}
+\end{equation}
+
+This first-order BVP forms the exact, mathematically closed baseline required for the midpoint finite-difference discretization and Newton linearization steps of the Keller--Box algorithm.
+
+In the numerical solution of boundary-layer equations using the Keller–Box method, the choices of grid discretization and operator definitions are critical to achieving high accuracy and computational robustness. This chapter provides a mathematically rigorous derivation of the Keller–Box finite-difference and midpoint averaging operators. By executing Taylor-series expansions directly about the geometric cell midpoint $\eta_{j+1/2}$ on an arbitrary, non-uniform grid, we formally establish that both operators maintain second-order accuracy unconditionally.
+
+\section{Discrete Grid Definition and Domain Discretization}
+
+To accommodate physical phenomena characterized by high gradients near solid boundaries—such as those encountered in aerodynamic boundary layers—we discretize the continuous spatial domain $[0, \eta_\infty]$ into $J$ arbitrary, non-uniform intervals. The discrete spatial coordinate vector is defined as follows:
+\[0 =  \eta_1 < \eta_2 < \dots < \eta_j < \eta_{j+1} < \dots < \eta_J = \eta_\infty\]
+
+For any localized computational cell bounded by the interval $[\eta_j, \eta_{j+1}]$, the local coordinate step size (or grid spacing) is denoted by:
+\[h_{j+1} = \eta_{j+1} - \eta_j, \quad \text{for } j = 1, \dots, J-1\]
+
+The exact coordinate of the cell midpoint $\eta_{j+1/2}$ is defined as the arithmetic mean of the bounding nodal coordinates:
+\[\eta_{j+1/2} = \frac{\eta_{j+1} + \eta_j}{2}\]
+
+To establish the geometric symmetry required for our subsequent derivations, we evaluate the spatial distances from the bounding grid nodes $\eta_{j+1}$ and $\eta_j$ to this localized cell midpoint $\eta_{j+1/2}$. For the upper node $\eta_{j+1}$:
+\[\eta_{j+1} - \eta_{j+1/2} = \eta_{j+1} - \left( \frac{\eta_{j+1} + \eta_j}{2} \right) = \frac{2\eta_{j+1} - \eta_{j+1} - \eta_j}{2} = \frac{\eta_{j+1} - \eta_j}{2} = \frac{h_{j+1}}{2}\]
+
+Similarly, for the lower node $\eta_j$:
+\[\eta_j - \eta_{j+1/2} = \eta_j - \left( \frac{\eta_{j+1} + \eta_j}{2} \right) = \frac{2\eta_j - \eta_{j+1} - \eta_j}{2} = \frac{\eta_j - \eta_{j+1}}{2} = -\frac{h_{j+1}}{2}\]
+
+Equations over these spatial distances demonstrate that the node positions are perfectly symmetric with respect to the cell center, yielding a localized displacement magnitude of exactly $\frac{h_{j+1}}{2}$.
+
+\section{Taylor-Series Expansions about the Midpoint $\eta_{j+1/2}$}
+
+Let $g(\eta)$ represent any sufficiently smooth, continuously differentiable state variable within the boundary-layer state vector (e.g., the fluid stream function $f$, the dynamic velocity $u$, or the shear stress parameter $v$). We construct the complete Taylor-series expansions for the discrete nodal values $g(\eta_{j+1}) \equiv g_{j+1}$ and $g(\eta_j) \equiv g_j$ by expanding symmetrically about the cell center $\eta_{j+1/2}$.
+
+\subsection{Expansion for the Upper Node $g_{j+1}$}
+
+Using the spatial displacement $\left(\eta_{j+1} - \eta_{j+1/2}\right) = +\frac{h_{j+1}}{2}$, the Taylor series is formulated as:
+\[g_{j+1} = g_{j+1/2} + \left(\frac{h_{j+1}}{2}\right) g'_{j+1/2} + \frac{1}{2!}\left(\frac{h_{j+1}}{2}\right)^2 g''_{j+1/2} + \frac{1}{3!}\left(\frac{h_{j+1}}{2}\right)^3 g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+
+Evaluating the factorial operations and exponent distributions explicitly:
+\[2! = 2 \implies \frac{1}{2}\left(\frac{h_{j+1}^2}{4}\right) = \frac{h_{j+1}^2}{8}\]
+\[3! = 6 \implies \frac{1}{6}\left(\frac{h_{j+1}^3}{8}\right) = \frac{h_{j+1}^3}{48}\]
+
+Substituting these simplified coefficients back into the expansion yields:
+\[g_{j+1} = g_{j+1/2} + \frac{h_{j+1}}{2} g'_{j+1/2} + \frac{h_{j+1}^2}{8} g''_{j+1/2} + \frac{h_{j+1}^3}{48} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+
+\subsection{Expansion for the Lower Node $g_j$}
+
+Using the spatial displacement $\left(\eta_j - \eta_{j+1/2}\right) = -\frac{h_{j+1}}{2}$, the Taylor series is formulated as:
+\[g_j = g_{j+1/2} + \left(-\frac{h_{j+1}}{2}\right) g'_{j+1/2} + \frac{1}{2!}\left(-\frac{h_{j+1}}{2}\right)^2 g''_{j+1/2} + \frac{1}{3!}\left(-\frac{h_{j+1}}{2}\right)^3 g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+
+Evaluating the powers of the negative displacement explicitly reveals that even powers preserve positive signs, whereas odd powers introduce negative signs:
+\[\left(-\frac{h_{j+1}}{2}\right)^1 = -\frac{h_{j+1}}{2}\]
+\[\left(-\frac{h_{j+1}}{2}\right)^2 = +\frac{h_{j+1}^2}{4} \implies \frac{1}{2!}\left(\frac{h_{j+1}^2}{4}\right) = \frac{h_{j+1}^2}{8}\]
+\[\left(-\frac{h_{j+1}}{2}\right)^3 = -\frac{h_{j+1}^3}{8} \implies \frac{1}{3!}\left(-\frac{h_{j+1}^3}{8}\right) = -\frac{h_{j+1}^3}{48}\]
+
+Substituting these simplified terms back into the lower expansion yields:
+\[g_j = g_{j+1/2} - \frac{h_{j+1}}{2} g'_{j+1/2} + \frac{h_{j+1}^2}{8} g''_{j+1/2} - \frac{h_{j+1}^3}{48} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+
+\section{Derivation of the Midpoint Finite-Difference Derivative Operator}
+
+To isolate the first-order derivative term $g'_{j+1/2}$, we subtract the complete Taylor-series expansion of the lower node $g_j$ from that of the upper node $g_{j+1}$:
+\begin{align*}
+g_{j+1} - g_j &= \left[ g_{j+1/2} + \frac{h_{j+1}}{2} g'_{j+1/2} + \frac{h_{j+1}^2}{8} g''_{j+1/2} + \frac{h_{j+1}^3}{48} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^5) \right] \\
+&\quad - \left[ g_{j+1/2} - \frac{h_{j+1}}{2} g'_{j+1/2} + \frac{h_{j+1}^2}{8} g''_{j+1/2} - \frac{h_{j+1}^3}{48} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^5) \right]
+\end{align*}
+
+Grouping the algebraic terms systematically by common derivatives reveals the cancellation properties of the central expansion:
+\begin{equation}
+\begin{split}
+g_{j+1} - g_j 
+&= \bigl( g_{j+1/2} - g_{j+1/2} \bigr) 
++ \Bigl( \tfrac{h_{j+1}}{2} - \bigl(-\tfrac{h_{j+1}}{2}\bigr) \Bigr) g'_{j+1/2} \\
+&\quad + \Bigl( \tfrac{h_{j+1}^2}{8} - \tfrac{h_{j+1}^2}{8} \Bigr) g''_{j+1/2} 
++ \Bigl( \tfrac{h_{j+1}^3}{48} - \bigl(-\tfrac{h_{j+1}^3}{48}\bigr) \Bigr) g'''_{j+1/2} 
++ \mathcal{O}(h_{j+1}^5)
+\end{split}
+\end{equation}
+The zero-order ($g_{j+1/2}$) and second-order ($g''_{j+1/2}$) terms cancel out completely. Simplifying the remaining terms yields:
+\[g_{j+1} - g_j = h_{j+1} g'_{j+1/2} + \frac{h_{j+1}^3}{24} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^5)\]
+
+To isolate the continuous first derivative $g'_{j+1/2}$, we divide both sides of the equation by the local step size $h_{j+1}$:
+\[\frac{g_{j+1} - g_j}{h_{j+1}} = g'_{j+1/2} + \frac{h_{j+1}^2}{24} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+
+Rearranging this expression to solve for $g'_{j+1/2}$ isolates the discrete finite-difference operator and its formal truncation error:
+\[g'_{j+1/2} = \frac{g_{j+1} - g_j}{h_{j+1}} - \frac{h_{j+1}^2}{24} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+\[g'_{j+1/2} \approx \frac{g_{j+1} - g_j}{h_{j+1}} + \mathcal{O}(h_{j+1}^2)\]
+
+\begin{quote}
+\textbf{Critical Numerical Insight}
+
+Standard central-difference schemes degrade to first-order accuracy $\mathcal{O}(h)$ when deployed on arbitrary, non-uniform stretched grids if the expansion is performed about a grid node. However, because the Keller–Box formulation fixes the expansion point identically at the geometric cell midpoint $\eta_{j+1/2}$, the spatial symmetry of the displacement distances ($+\frac{h}{2}$ and $-\frac{h}{2}$) is perfectly preserved. Consequently, this finite-difference representation maintains \textbf{second-order accuracy unconditionally}, irrespective of arbitrary grid stretching or non-uniformities.
+\end{quote}
+
+\section{Derivation of the Midpoint Averaging Operator}
+
+When approximating non-derivative terms within a differential equation at the midpoint $\eta_{j+1/2}$, an accurate algebraic mapping from the nodal values is required. We derive this by adding the Taylor-series expansions of $g_{j+1}$ and $g_j$:
+\begin{align*}
+g_{j+1} + g_j &= \left[ g_{j+1/2} + \frac{h_{j+1}}{2} g'_{j+1/2} + \frac{h_{j+1}^2}{8} g''_{j+1/2} + \frac{h_{j+1}^3}{48} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4) \right] \\
+&\quad + \left[ g_{j+1/2} - \frac{h_{j+1}}{2} g'_{j+1/2} + \frac{h_{j+1}^2}{8} g''_{j+1/2} - \frac{h_{j+1}^3}{48} g'''_{j+1/2} + \mathcal{O}(h_{j+1}^4) \right]
+\end{align*}
+
+Grouping the algebraic terms systematically by common derivatives reveals the cancellation of the odd-order terms:
+\[g_{j+1} + g_j = 2g_{j+1/2} + \frac{h_{j+1}^2}{4} g''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+
+We isolate the exact midpoint state variable $g_{j+1/2}$ by dividing both sides of the relation by 2:
+\[\frac{g_{j+1} + g_j}{2} = g_{j+1/2} + \frac{h_{j+1}^2}{8} g''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+
+Rearranging this result defines the formal midpoint averaging operator:
+\[g_{j+1/2} = \frac{g_{j+1} + g_j}{2} - \frac{h_{j+1}^2}{8} g''_{j+1/2} + \mathcal{O}(h_{j+1}^4)\]
+\[g_{j+1/2} \approx \frac{g_{j+1} + g_j}{2} + \mathcal{O}(h_{j+1}^2)\]
+
+This confirms that the standard arithmetic mean of the nodal values provides an approximation of the midpoint value that is formally second-order accurate $\mathcal{O}(h_{j+1}^2)$.
+
+\section{Application to the First-Order Keller-Box System}
+
+To implement the Keller–Box method, higher-order differential equations are recast into a mathematically equivalent system of coupled, first-order Ordinary Differential Equations (ODEs). Consider the classical Blasius or similarity boundary-layer equations, written using the preamble-defined custom macro notation $\tderiv{}{}$:
+\begin{align*}
+\tderiv{f}{\eta} &= u \\
+\tderiv{u}{\eta} &= v \\
+\tderiv{v}{\eta} &= -\frac{1}{2} f v
+\end{align*}
+
+We discretize this continuous first-order system within the arbitrary cell interval $[\eta_j, \eta_{j+1}]$ by enforcing the equations exactly at the cell midpoint $\eta_{j+1/2}$ via our derived second-order operators.
+
+\subsection{Discretization of Equation 1}
+
+Enforcing the continuous equation at the cell midpoint:
+\[\left( \tderiv{f}{\eta} \right)_{j+1/2} = u_{j+1/2}\]
+
+Substituting the finite-difference operator on the left-hand side and the midpoint averaging operator on the right-hand side yields:
+\[\frac{f_{j+1} - f_j}{h_{j+1}} = \frac{u_{j+1} + u_j}{2}\]
+
+Multiplying through by $h_{j+1}$ and collecting all terms on the left-hand side results in the first algebraic residual equation:
+\[f_{j+1} - f_j - \frac{h_{j+1}}{2}(u_{j+1} + u_j) = 0\]
+
+\subsection{Discretization of Equation 2}
+
+Enforcing the continuous equation at the cell midpoint:
+\[\left( \tderiv{u}{\eta} \right)_{j+1/2} = v_{j+1/2}\]
+
+Substituting the finite-difference operator on the left-hand side and the midpoint averaging operator on the right-hand side yields:
+\[\frac{u_{j+1} - u_j}{h_{j+1}} = \frac{v_{j+1} + v_j}{2}\]
+
+Multiplying through by $h_{j+1}$ and collecting all terms on the left-hand side results in the second algebraic residual equation:
+\[u_{j+1} - u_j - \frac{h_{j+1}}{2}(v_{j+1} + v_j) = 0\]
+
+\subsection{Discretization of Equation 3 (Non-linear Product)}
+
+Enforcing the continuous equation at the cell midpoint:
+\[
+\left( \frac{\partial v}{\partial \eta} \right)_{j+1/2} = -\frac{1}{2} (f v)_{j+1/2}
+\]
+
+The right-hand side contains a non-linear term $(fv)_{j+1/2}$. Following the single-interpolation approach, this product is approximated by averaging the product evaluated at the nodes:
+\[
+(fv)_{j+1/2} \approx \frac{1}{2} \big( f_{j+1} v_{j+1} + f_j v_j \big)
+\]
+
+Substituting the finite-difference derivative operator and this non-linear product into the midpoint equation gives:
+\[
+\frac{v_{j+1} - v_j}{h_{j+1}} = -\frac{1}{4} (f_{j+1} v_{j+1} + f_j v_j)
+\]
+
+Multiplying through by $h_{j+1}$ and moving all terms to the left-hand side yields the final non-linear algebraic residual equation:
+\[
+v_{j+1} - v_j + \frac{h_{j+1}}{4} (f_{j+1} v_{j+1} + f_j v_j) = 0
+\]
+\section{Mathematical Verification and System Dimensions}
+
+To confirm that the resulting discrete algebraic framework is well-posed, we perform a formal dimensional analysis of the equations and unknowns across the global domain.
+
+\subsection{Equation Count}
+
+The spatial domain is divided into $J$ discrete elements or intervals. As derived in Section 5, every individual interval $[\eta_j, \eta_{j+1}]$ for $j =  1, \dots, J-1$ generates exactly 3 distinct algebraic equations. Therefore, the total number of equations generated across the mesh intervals is:
+\[\text{Internal Equations} = 3 \times (J-1) = 3J-3\]
+
+\subsection{Unknown Count}
+
+The discrete state vector requires solving for three independent variables ($f$, $u$, and $v$) at every grid node. For a domain discretized into $J$ intervals, there are exactly $J+1$ distinct grid nodes ($\eta_0, \eta_1, \dots, \eta_J$). The total number of scalar unknowns is therefore:
+\[\text{Total Unknowns} = 3 \times (J ) = 3J \]
+
+\subsection{System Closure via Boundary Conditions}
+
+Comparing the total number of unknowns ($3J+3$) to the interval-generated equations ($3J$) reveals a dimensional deficit of exactly 3 equations, meaning the system is underdetermined. To close the system, we apply 3 physical boundary conditions dictated by the fluid mechanics of the problem:
+
+\begin{enumerate}
+\item \textbf{No-slip condition at the solid wall ($\eta = 0$):} $u_1 = 0$
+\item \textbf{Impermeable wall condition ($\eta = 0$):} $f_1 = 0$
+\item \textbf{Free-stream velocity matching ($\eta = \eta_\infty$):} $u_J = 1$
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Structural Component} & \textbf{Calculation} & \textbf{Mathematical Count} \\
+\midrule
+\textbf{Grid Intervals} & $j =  1, \dots, J-1$ & $J-1$ intervals \\
+\textbf{Grid Nodes} & $\eta_1, \eta_2, \dots, \eta_J$ & $J$ nodes \\
+\textbf{State Variables per Node} & $f_j, u_j, v_j$ & 3 variables \\
+\textbf{Total Global Unknowns} & $3 \times (J)$ & \textbf{$3J $} \\
+\textbf{Internal Midpoint Equations} & 3 equations $\times \ (J-1)$ intervals & $3J-3$ equations \\
+\textbf{Physical Boundary Conditions} & $f_0=0, \ u_0=0, \ u_J=1$ & 3 equations \\
+\textbf{Total Determinant Equations} & $3J -3 + 3$ & \textbf{$3J$} \\
+\bottomrule
+\end{tabular}
+\caption{Equation and Unknown Count Verification}
+\end{table}
+
+Because the total number of independent algebraic equations ($3J + 3$) exactly matches the total number of scalar unknowns ($3J + 3$), the discrete Keller–Box system is mathematically closed. This structural configuration forms a compact block-tridiagonal matrix layout, which can be efficiently solved using a specialized block-elimination algorithm.
+\section{Introduction to Newton Linearization}
+In the previous chapter, we cast the Blasius boundary-layer equation into a system of first-order ordinary differential equations and discretized them using the Keller--Box finite-difference scheme. While Equations (1) and (2) are purely linear relationships representing the derivatives $f' = u$ and $u' = v$, Equation (3) contains a distinct nonlinearity arising from the momentum equation's convective term.
+
+Specifically, the Keller--Box equations are nonlinear because of the coupled product of the stream function $f$ and the shear variable $v$ (representing $f f''$). Because of this multiplication of unknown variables, a direct solution of the resulting algebraic system via standard matrix inversion techniques (such as LU decomposition) is mathematically impossible.
+
+To resolve this, we employ \textbf{Newton's method} (or the Newton--Raphson method) for multidimensional root-finding. The motivation behind Newton's method is to transform the intractable nonlinear system into a sequence of solvable linear systems. We achieve this through the concept of \textbf{iterative correction}: we provide an initial guess for the flow field and calculate a set of linear corrections. We then add these corrections to our guess to produce a new, more accurate flow field, and repeat the process.
+
+In this framework, the terms $\delta f$, $\delta u$, and $\delta v$ represent the unknown iterative corrections applied to our current best estimates of the stream function, velocity, and shear stress, respectively. As the iterative procedure approaches the true solution of the nonlinear difference equations, the magnitude of the required corrections asymptotically shrinks. Therefore, mathematical convergence corresponds strictly to the condition where:
+\[
+\delta f \to 0, \qquad \delta u \to 0, \qquad \delta v \to 0.
+\]
+
+\section{Newton Correction Formulation}
+To implement the Newton linearization, we formally decompose the state variables at the updated iteration level $(n+1)$ into the sum of the variables at the current iteration level $(n)$ and the unknown correction variables:
+\begin{align*}
+f^{n+1} &= f^n + \delta f^n \\
+u^{n+1} &= u^n + \delta u^n \\
+v^{n+1} &= v^n + \delta v^n
+\end{align*}
+Here, the superscript $n$ denotes the \textbf{current iterate}, representing the known values computed during the previous step (or our initial guess). The superscript $n+1$ denotes the \textbf{updated iterate}, which we are attempting to find. The $\delta$ variables represent the linear \textbf{correction variables}.
+
+The fundamental mathematical assumption of this linearization is that if our current iterate is sufficiently close to the true solution, the corrections $\delta f^n$, $\delta u^n$, and $\delta v^n$ will be small. Consequently, any second-order correction products (e.g., $\delta f^n \delta v^n$) will be infinitesimally small ($\mathcal{O}(\delta^2)$). By explicitly neglecting these higher-order products, we force the resulting equations to become completely linear with respect to the unknown $\delta$ variables.
+
+\textit{(Note: For brevity and clarity in the subsequent algebraic derivations, the iteration superscript $n$ will be implied on all variables unless otherwise specified.)}
+
+\section{Linearization of Equation (1)}
+We begin with the discretization of the kinematic relation $f' = u$:
+\[
+f_{j+1} - f_j - \frac{h_{j+1}}{2} (u_{j+1}+u_j) = 0
+\]
+We substitute the Newton corrections into this equation, replacing every variable with its current iterate plus its correction:
+\[
+(f_{j+1} + \delta f_{j+1}) - (f_j + \delta f_j) - \frac{h_{j+1}}{2} \left[ (u_{j+1} + \delta u_{j+1}) + (u_j + \delta u_j) \right] = 0
+\]
+Next, we expand the terms fully:
+\[
+f_{j+1} + \delta f_{j+1} - f_j - \delta f_j - \frac{h_{j+1}}{2} u_{j+1} - \frac{h_{j+1}}{2} \delta u_{j+1} - \frac{h_{j+1}}{2} u_j - \frac{h_{j+1}}{2} \delta u_j = 0
+\]
+Now, we group all the known current iterate terms together and separate them from the unknown correction terms:
+\[
+\left( \delta f_{j+1} - \delta f_j - \frac{h_{j+1}}{2} \delta u_{j+1} - \frac{h_{j+1}}{2} \delta u_j \right) + \left( f_{j+1} - f_j - \frac{h_{j+1}}{2} (u_{j+1}+u_j) \right) = 0
+\]
+Moving the known current terms to the right-hand side yields the final linearized form of Equation (1):
+\[
+\delta f_{j+1} - \delta f_j - \frac{h_{j+1}}{2} (\delta u_{j+1} + \delta u_j) = -\left( f_{j+1} - f_j - \frac{h_{j+1}}{2} (u_{j+1}+u_j) \right)
+\]
+
+\section{Linearization of Equation (2)}
+We repeat the exact same procedure for the discretization of the relation $u' = v$:
+\[
+u_{j+1} - u_j - \frac{h_{j+1}}{2} (v_{j+1}+v_j) = 0
+\]
+Substitute the Newton formulation:
+\[
+(u_{j+1} + \delta u_{j+1}) - (u_j + \delta u_j) - \frac{h_{j+1}}{2} \left[ (v_{j+1} + \delta v_{j+1}) + (v_j + \delta v_j) \right] = 0
+\]
+Expand the terms fully:
+\[
+u_{j+1} + \delta u_{j+1} - u_j - \delta u_j - \frac{h_{j+1}}{2} v_{j+1} - \frac{h_{j+1}}{2} \delta v_{j+1} - \frac{h_{j+1}}{2} v_j - \frac{h_{j+1}}{2} \delta v_j = 0
+\]
+Group the unknown correction variables and isolate the known quantities:
+\[
+\left( \delta u_{j+1} - \delta u_j - \frac{h_{j+1}}{2} \delta v_{j+1} - \frac{h_{j+1}}{2} \delta v_j \right) + \left( u_{j+1} - u_j - \frac{h_{j+1}}{2} (v_{j+1}+v_j) \right) = 0
+\]
+Shifting the current residual to the right-hand side provides the complete correction equation for Equation (2):
+\[
+\delta u_{j+1} - \delta u_j - \frac{h_{j+1}}{2} (\delta v_{j+1} + \delta v_j) = -\left( u_{j+1} - u_j - \frac{h_{j+1}}{2} (v_{j+1}+v_j) \right)
+\]
+
+\section{Linearization of Equation (3)}
+This step demands rigorous attention due to the nonlinearity in the momentum equation. We start from your specific finite-difference representation:
+\[
+v_{j+1} - v_j + \frac{h_{j+1}}{4} (f_{j+1} v_{j+1} + f_j v_j) = 0
+\]
+We substitute the variables $f \rightarrow f+\delta f$ and $v \rightarrow v+\delta v$ at both spatial locations:
+\[
+(v_{j+1} + \delta v_{j+1}) - (v_j + \delta v_j) + \frac{h_{j+1}}{4} \left[ (f_{j+1} + \delta f_{j+1})(v_{j+1} + \delta v_{j+1}) + (f_j + \delta f_j)(v_j + \delta v_j) \right] = 0
+\]
+To manage the expansion cleanly, we expand the distinct nonlinear products at each node individually:
+\[
+(f_{j+1} + \delta f_{j+1})(v_{j+1} + \delta v_{j+1}) = f_{j+1}v_{j+1} + f_{j+1}\delta v_{j+1} + v_{j+1}\delta f_{j+1} + \delta f_{j+1}\delta v_{j+1}
+\]
+\[
+(f_j + \delta f_j)(v_j + \delta v_j) = f_j v_j + f_j \delta v_j + v_j \delta f_j + \delta f_j \delta v_j
+\]
+Here we encounter the quadratic correction terms representing the multiplication of two infinitesimally small unknowns:
+\[
+\delta f_{j+1}\delta v_{j+1} \quad \text{and} \quad \delta f_j \delta v_j
+\]
+Following the fundamental rule of Newton linearization established in Section 2, we explicitly discard these higher-order products ($\mathcal{O}(\delta^2)$).
+
+Substituting the remaining first-order terms back into our full equation yields:
+\[
+\delta v_{j+1} - \delta v_j + v_{j+1} - v_j + \frac{h_{j+1}}{4} \left[ f_{j+1}v_{j+1} + f_{j+1}\delta v_{j+1} + v_{j+1}\delta f_{j+1} + f_j v_j + f_j \delta v_j + v_j \delta f_j \right] = 0
+\]
+We collect all unknown correction variables on the left side and move all known current iterate values to the right side. This leads to the complete Newton-linearized equation for the momentum balance:
+\begin{equation}
+\begin{split}
+& \frac{h_{j+1}}{4} v_j \delta f_j 
++ \left( \frac{h_{j+1}}{4} f_j - 1 \right) \delta v_j \\
+& + \frac{h_{j+1}}{4} v_{j+1} \delta f_{j+1} 
++ \left( \frac{h_{j+1}}{4} f_{j+1} + 1 \right) \delta v_{j+1} \\
+&= -\left( v_{j+1} - v_j + \frac{h_{j+1}}{4} (f_{j+1} v_{j+1} + f_j v_j) \right)
+\end{split}
+\end{equation}
+\section{Residual Definitions}
+Notice that the right-hand sides of our three linearized equations represent the negative of the original nonlinear Keller--Box equations evaluated at the \textit{current} iteration. We define these terms mathematically as the \textbf{residuals}:
+\begin{align*}
+R_1 &= f_j - f_{j+1} + \frac{h_{j+1}}{2}(u_{j+1}+u_j) \\
+R_2 &= u_j - u_{j+1} + \frac{h_{j+1}}{2}(v_{j+1}+v_j) \\
+R_3 &= v_j - v_{j+1} - \frac{h_{j+1}}{4}(f_{j+1}v_{j+1} + f_j v_j)
+\end{align*}
+
+\textbf{Physical and Numerical Meaning:}  
+The residuals $R_1, R_2,$ and $R_3$ measure the ``error'' or the deviation from the exact discrete balance for our current guess. If the current values of $f, u,$ and $v$ perfectly solved the equations, the residuals would be exactly zero. Therefore, these residuals act as the local source terms (the ``driving force'') that dictate the magnitude of the required corrections. As the method converges, $R_1, R_2, R_3 \to 0$.
+
+\section{Final Linearized Algebraic System}
+By utilizing the residuals and grouping the coefficients according to the local nodal values at $j$ and $j+1$, we write the final correction equations in a compact algebraic form. Because your discretization keeps the node computations separate, we define node-specific coefficients evaluated at the current iterate:
+\[
+s_{f,j} = \frac{h_{j+1}}{4}v_j, \qquad s_{v,j} = \frac{h_{j+1}}{4}f_j
+\]
+\[
+s_{f,j+1} = \frac{h_{j+1}}{4}v_{j+1}, \qquad s_{v,j+1} = \frac{h_{j+1}}{4}f_{j+1}
+\]
+
+The final equations, arranged exactly as they will appear in a numerical matrix implementation following the required sequence $[\delta f, \delta v, \delta u]^T$, are:
+
+\textbf{Equation (1):}
+\[
+(-1)\delta f_j + (0)\delta v_j + \left(-\frac{h_{j+1}}{2}\right)\delta u_j + (1)\delta f_{j+1} + (0)\delta v_{j+1} + \left(-\frac{h_{j+1}}{2}\right)\delta u_{j+1} = R_1
+\]
+
+\textbf{Equation (2):}
+\[
+(0)\delta f_j + \left(-\frac{h_{j+1}}{2}\right)\delta v_j + (-1)\delta u_j + (0)\delta f_{j+1} + \left(-\frac{h_{j+1}}{2}\right)\delta v_{j+1} + (1)\delta u_{j+1} = R_2
+\]
+
+\textbf{Equation (3):}
+\[
+(s_{f,j})\delta f_j + (s_{v,j} - 1)\delta v_j + (0)\delta u_j + (s_{f,j+1})\delta f_{j+1} + (s_{v,j+1} + 1)\delta v_{j+1} + (0)\delta u_{j+1} = R_3
+\]
+
+For the remainder of this analysis and the subsequent code implementation, the problem assignment strictly requires the correction vector at any spatial node $j$ to be ordered as:
+\[
+\boldsymbol{\delta}_j^{\,n} = \begin{bmatrix} \delta f_j^{\,n} \\ \delta v_j^{\,n} \\ \delta u_j^{\,n} \end{bmatrix}
+\]
+Maintaining this precise, consistent sequence $[f, v, u]^T$ is absolutely essential for the robust assembly of the global matrix. The Keller--Box method couples unknowns at node $j$ with those at $j+1$. The block matrices we construct will assume that the variables are stacked in this exact order. Any deviation from this ordering will result in coefficients being placed in the wrong matrix columns, fundamentally breaking the coupling mechanics and destroying the convergence of the boundary-value solver.
+
+Notice that in the equations above, the coefficients are written left-to-right following the sequence $\delta f$, then $\delta v$, then $\delta u$. This structure directly informs how we populate the rows of our discrete block matrices.
+
+
+
+\section{Local Block-Matrix Assembly }
+
+The global system of linearized finite-difference equations is assembled into a unified block-tridiagonal matrix structure. By grouping the equations node-by-node and naturally integrating the boundary conditions, the global system for the unknown corrections takes the following form:
+\begin{equation}
+\mathbf{A}_j \boldsymbol{\delta}_{j-1} + \mathbf{B}_j \boldsymbol{\delta}_j + \mathbf{C}_j \boldsymbol{\delta}_{j+1} = \mathbf{r}_j, \qquad \text{for } j = 1, 2, \dots, J
+\end{equation}
+where $\mathbf{B}_j$ represents the main-diagonal block, $\mathbf{A}_j$ is the sub-diagonal block, $\mathbf{C}_j$ is the super-diagonal block, and $\mathbf{r}_j$ is the local residual vector.
+
+Traditional Keller--Box implementations suffer from a local matrix singularity at the wall because the diagonal block $\mathbf{B}_1$ contains an empty column corresponding to the unconstrained wall shear stress correction $\delta v_1$. To resolve this issue, we employ a \textit{singularity-free row-shifting partition strategy}. Instead of grouping all three finite-difference equations within the same interval, we distribute the equations across adjacent node blocks. This ensures that the auxiliary shear correction variable $\delta v_j$ appears with a non-zero coefficient on the main diagonal of every block row, rendering all diagonal blocks unconditionally invertible.
+
+\subsection{Assembly of the Wall Boundary Block Row ($j = 1$)}
+At the solid wall ($\eta_1 = 0$), we enforce the two physical boundary conditions ($f_1 = 0$ and $u_1 = 0$) directly as the first two rows of the first block-matrix equation. 
+
+To eliminate the local singularity, the third row of this boundary block is populated by the second kinematic finite-difference relation (Equation 2) evaluated over the first grid interval $[\eta_1, \eta_2]$ of step size $h_2 = \eta_2 - \eta_1$:
+\begin{equation}
+\delta u_2 - \delta u_1 - \frac{h_2}{2}(\delta v_2 + \delta v_1) = R_{2, 1}
+\end{equation}
+This row-shifting choice guarantees that the unknown wall shear correction $\delta v_1$ is coupled directly to the velocity correction $\delta u_1$ in the third row, placing a non-zero element on the sub-diagonal of $\mathbf{B}_1$.
+
+Grouping these three equations, we formulate the first block row relation:
+\begin{equation}
+\mathbf{B}_1 \boldsymbol{\delta}_1 + \mathbf{C}_1 \boldsymbol{\delta}_2 = \mathbf{r}_1
+\end{equation}
+In explicit matrix-vector format, this reads:
+\begin{equation}
+\begin{bmatrix}
+1 & 0 & 0 \\
+0 & 0 & 1 \\
+0 & -\frac{h_2}{2} & -1
+\end{bmatrix}
+\begin{bmatrix}
+\delta f_1 \\[0.3em]
+\delta v_1 \\[0.3em]
+\delta u_1
+\end{bmatrix}
++
+\begin{bmatrix}
+0 & 0 & 0 \\
+0 & 0 & 0 \\
+0 & -\frac{h_2}{2} & 1
+\end{bmatrix}
+\begin{bmatrix}
+\delta f_2 \\[0.3em]
+\delta v_2 \\[0.3em]
+\delta u_2
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 \\
+0 \\
+R_{2, 1}
+\end{bmatrix}
+\end{equation}
+
+Thus, the main-diagonal block coefficient matrix, the super-diagonal block, and the residual vector at the wall are defined as:
+\begin{equation}
+\mathbf{B}_1 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & -\frac{h_2}{2} & -1 \end{bmatrix}, \qquad \mathbf{C}_1 = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & -\frac{h_2}{2} & 1 \end{bmatrix}, \qquad \mathbf{r}_1 = \begin{bmatrix} 0 \\ 0 \\ R_{2, 1} \end{bmatrix}
+\end{equation}
+Note that the sub-diagonal matrix $\mathbf{A}_1$ does not exist since there are no computational nodes upstream of the solid wall. To verify the non-singularity of this boundary block, we compute its determinant:
+\begin{equation}
+\det(\mathbf{B}_1) = 1 \cdot \det \begin{bmatrix} 0 & 1 \\ -\frac{h_2}{2} & -1 \end{bmatrix} = \frac{h_2}{2}
+\end{equation}
+Since the grid spacing is strictly positive ($h_2 > 0$), $\det(\mathbf{B}_1) \neq 0$ is unconditionally guaranteed. This proves that the wall boundary block is non-singular and directly invertible.
+
+\subsection{Assembly of Interior Node Block Rows ($j = 2, 3, \dots, J-1$)}
+For any general interior node $j$, the block-matrix row must simultaneously resolve:
+\begin{enumerate}
+    \item The linearized momentum difference relation (Equation 3) over the upstream interval $[\eta_{j-1}, \eta_j]$ of step size $h_j$:
+    \begin{equation}
+    s_{f,j-1}\delta f_{j-1} + (s_{v,j-1}-1)\delta v_{j-1} + t_{f,j}\delta f_j + (t_{v,j}+1)\delta v_j = R_{3, j-1}
+    \end{equation}
+    \item The first kinematic difference relation (Equation 1) over the upstream interval $[\eta_{j-1}, \eta_j]$ of step size $h_j$:
+    \begin{equation}
+    \delta f_j - \delta f_{j-1} - \frac{h_j}{2}(\delta u_j + \delta u_{j-1}) = R_{1, j-1}
+    \end{equation}
+    \item The second kinematic difference relation (Equation 2) over the downstream interval $[\eta_j, \eta_{j+1}]$ of step size $h_{j+1}$:
+    \begin{equation}
+    \delta u_{j+1} - \delta u_j - \frac{h_{j+1}}{2}(\delta v_{j+1} + \delta v_j) = R_{2, j}
+    \end{equation}
+\end{enumerate}
+
+Mapping this system of equations into the block row format $\mathbf{A}_j \boldsymbol{\delta}_{j-1} + \mathbf{B}_j \boldsymbol{\delta}_j + \mathbf{C}_j \boldsymbol{\delta}_{j+1} = \mathbf{r}_j$ yields:
+\begin{equation}
+\begin{split}
+&\begin{bmatrix}
+s_{f,j-1} & s_{v,j-1} - 1 & 0 \\
+-1 & 0 & -\frac{h_j}{2} \\
+0 & 0 & 0
+\end{bmatrix}
+\begin{bmatrix}
+\delta f_{j-1} \\[0.3em]
+\delta v_{j-1} \\[0.3em]
+\delta u_{j-1}
+\end{bmatrix}
++
+\begin{bmatrix}
+t_{f,j} & t_{v,j} + 1 & 0 \\
+1 & 0 & -\frac{h_j}{2} \\
+0 & -\frac{h_{j+1}}{2} & -1
+\end{bmatrix}
+\begin{bmatrix}
+\delta f_j \\[0.3em]
+\delta v_j \\[0.3em]
+\delta u_j
+\end{bmatrix} \\
+&+
+\begin{bmatrix}
+0 & 0 & 0 \\
+0 & 0 & 0 \\
+0 & -\frac{h_{j+1}}{2} & 1
+\end{bmatrix}
+\begin{bmatrix}
+\delta f_{j+1} \\[0.3em]
+\delta v_{j+1} \\[0.3em]
+\delta u_{j+1}
+\end{bmatrix}
+=
+\begin{bmatrix}
+R_{3, j-1} \\
+R_{1, j-1} \\
+R_{2, j}
+\end{bmatrix}
+\end{split}
+\end{equation}
+
+Thus, the localized $3 \times 3$ block matrices for any interior node $j = 2, 3, \dots, J-1$ are defined as:
+\begin{align}
+\mathbf{A}_j &= \begin{bmatrix} s_{f,j-1} & s_{v,j-1} - 1 & 0 \\ -1 & 0 & -\frac{h_j}{2} \\ 0 & 0 & 0 \end{bmatrix} \\[6pt]
+\mathbf{B}_j &= \begin{bmatrix} t_{f,j} & t_{v,j} + 1 & 0 \\ 1 & 0 & -\frac{h_j}{2} \\ 0 & -\frac{h_{j+1}}{2} & -1 \end{bmatrix} \\[6pt]
+\mathbf{C}_j &= \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & -\frac{h_{j+1}}{2} & 1 \end{bmatrix}
+\end{align}
+with the corresponding $3 \times 1$ interior local residual vector:
+\begin{equation}
+\mathbf{r}_j = \begin{bmatrix} R_{3, j-1} \\ R_{1, j-1} \\ R_{2, j} \end{bmatrix}
+\end{equation}
+
+To maintain mathematical consistency on arbitrary non-uniform stretched grids, we distinguish between the step sizes of the upstream and downstream intervals. The coefficients evaluated on the upstream interval of step size $h_j$ are defined as:
+\begin{equation}
+s_{f,j-1} = \frac{h_j}{4}v_{j-1}, \qquad s_{v,j-1} = \frac{h_j}{4}f_{j-1}
+\end{equation}
+\begin{equation}
+t_{f,j} = \frac{h_j}{4}v_j, \qquad t_{v,j} = \frac{h_j}{4}f_j
+\end{equation}
+
+\subsection{Assembly of the Freestream Boundary Block Row ($j = J$)}
+At the outer boundary node $\eta_J = \eta_\infty$, we enforce the remaining two difference equations from the final grid interval $[\eta_{J-1}, \eta_J]$ of step size $h_J$ along with the asymptotic matching condition ($u_J = 1$). 
+
+At the update level $n+1$, the boundary condition requires:
+\begin{equation}
+u_J^{n+1} = 1 \implies u_J^n + \delta u_J = 1
+\end{equation}
+Since the initial guess profile is constructed to satisfy the physical far-field boundary condition exactly, the streamwise velocity remains equal to the asymptotic limit across all iterations ($u_J^n \equiv 1$). No further iterative correction is applied, yielding:
+\begin{equation}
+\delta u_J = 0
+\end{equation}
+
+Grouping this boundary condition with the difference relations on the final interval, the matrix block row is formulated as:
+\begin{equation}
+\mathbf{A}_J \boldsymbol{\delta}_{J-1} + \mathbf{B}_J \boldsymbol{\delta}_J = \mathbf{r}_J
+\end{equation}
+In explicit matrix-vector format, this reads:
+\begin{equation}
+\begin{bmatrix}
+s_{f,J-1} & s_{v,J-1} - 1 & 0 \\
+-1 & 0 & -\frac{h_J}{2} \\
+0 & 0 & 0
+\end{bmatrix}
+\begin{bmatrix}
+\delta f_{J-1} \\[0.3em]
+\delta v_{J-1} \\[0.3em]
+\delta u_{J-1}
+\end{bmatrix}
++
+\begin{bmatrix}
+t_{f,J} & t_{v,J} + 1 & 0 \\
+1 & 0 & -\frac{h_J}{2} \\
+0 & 0 & 1
+\end{bmatrix}
+\begin{bmatrix}
+\delta f_J \\[0.3em]
+\delta v_J \\[0.3em]
+\delta u_J
+\end{bmatrix}
+=
+\begin{bmatrix}
+R_{3, J-1} \\
+R_{1, J-1} \\
+0
+\end{bmatrix}
+\end{equation}
+
+Thus, the final $3 \times 3$ sub-diagonal and main-diagonal block coefficient matrices and the $3 \times 1$ residual vector at the boundary are defined as:
+\begin{equation}
+\mathbf{A}_J = \begin{bmatrix} s_{f,J-1} & s_{v,J-1}-1 & 0 \\ -1 & 0 & -\frac{h_J}{2} \\ 0 & 0 & 0 \end{bmatrix}, \qquad \mathbf{B}_J = \begin{bmatrix} t_{f,J} & t_{v,J}+1 & 0 \\ 1 & 0 & -\frac{h_J}{2} \\ 0 & 0 & 1 \end{bmatrix}, \qquad \mathbf{r}_J = \begin{bmatrix} R_{3, J-1} \\ R_{1, J-1} \\ 0 \end{bmatrix}
+\end{equation}
+where the boundary parameters are evaluated using the final upstream step size $h_J$:
+\begin{equation}
+s_{f,J-1} = \frac{h_J}{4}v_{J-1}, \quad s_{v,J-1} = \frac{h_J}{4}f_{J-1}, \quad t_{f,J} = \frac{h_J}{4}v_J, \quad t_{v,J} = \frac{h_J}{4}f_J
+\end{equation}
+Note that the sub-matrix $\mathbf{C}_J$ does not exist since there are no computational nodes downstream of the boundary layer edge.
+\subsection*{Scalar-Level Interpretation}
+
+At the scalar level, the global matrix consists of overlapping $3 \times 3$ interval blocks, shifted by exactly three columns from one node to the next. In expanded scalar form, showing the distinct boundary partition blocks for node $1$, node $2$, node $J-1$, and node $J$, the complete, non-singular unified matrix pattern is written as:
+\begin{equation}
+\left[
+\begin{array}{ccc|ccc|c|ccc|ccc}
+1 & 0 & 0 & 0 & 0 & 0 & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0 & 0 & 0 & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & -\dfrac{h_1}{2} & -1 & 0 & -\dfrac{h_1}{2} & 1 & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+\hline
+s_{f,1} & s_{v,1}-1 & 0 & t_{f,2} & t_{v,2}+1 & 0 & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+-1 & 0 & -\dfrac{h_1}{2} & 1 & 0 & -\dfrac{h_1}{2} & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & -\dfrac{h_2}{2} & -1 & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+\hline
+0 & 0 & 0 & s_{f,2} & s_{v,2}-1 & 0 & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & -1 & 0 & -\dfrac{h_2}{2} & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & \cdots & 0 & 0 & 0 & 0 & 0 & 0 \\
+\hline
+\vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\
+\hline
+0 & 0 & 0 & 0 & 0 & 0 & \cdots & s_{f,J-1} & s_{v,J-1}-1 & 0 & t_{f,J} & t_{v,J}+1 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & \cdots & -1 & 0 & -\dfrac{h_{J-1}}{2} & 1 & 0 & -\dfrac{h_{J-1}}{2} \\
+0 & 0 & 0 & 0 & 0 & 0 & \cdots & 0 & 0 & 0 & 0 & 0 & 1
+\end{array}
+\right]
+\begin{bmatrix}
+\delta f_1 \\[0.3em]
+\delta v_1 \\[0.3em]
+\delta u_1 \\[0.6em]
+\hline
+\delta f_2 \\[0.3em]
+\delta v_2 \\[0.3em]
+\delta u_2 \\[0.6em]
+\hline
+\delta f_3 \\[0.3em]
+\delta v_3 \\[0.3em]
+\delta u_3 \\[0.6em]
+\hline
+\vdots \\[0.6em]
+\hline
+\delta f_{J-1} \\[0.3em]
+\delta v_{J-1} \\[0.3em]
+\delta u_{J-1} \\[0.6em]
+\hline
+\delta f_J \\[0.3em]
+\delta v_J \\[0.3em]
+\delta u_J
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 \\
+0 \\
+R_{2,1} \\
+\hline
+R_{3,1} \\
+R_{1,1} \\
+R_{2,2} \\
+\hline
+R_{3,2} \\
+R_{1,2} \\
+R_{2,3} \\
+\hline
+\vdots \\
+\hline
+R_{3,J-1} \\
+R_{1,J-1} \\
+0
+\end{bmatrix}
+\end{equation}
+\end{document}

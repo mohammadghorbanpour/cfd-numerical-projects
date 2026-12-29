@@ -1,0 +1,537 @@
+\documentclass[12pt, a4paper]{article}
+
+% ─── Packages ────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usepackage{tikz}
+
+% ─── Page layout ─────────────────────────────────────────────────────────────
+\geometry{
+  top    = 2.5cm,
+  bottom = 2.5cm,
+  left   = 3.0cm,
+  right  = 2.5cm
+}
+\onehalfspacing
+
+% ─── Header / footer ─────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Steady 2-D Incompressible Flow — Non-Uniform FD}
+\lhead{\small Computational Fluid Dynamics}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ─── Section title formatting ─────────────────────────────────────────────────
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+
+% ─── Operator macros ─────────────────────────────────────────────────────────
+\newcommand{\Dx}{D_{x}}
+\newcommand{\Dy}{D_{y}}
+\newcommand{\Dxx}{D_{xx}}
+\newcommand{\Dyy}{D_{yy}}
+\newcommand{\dxp}{\Delta x_{+}}
+\newcommand{\dxm}{\Delta x_{-}}
+\newcommand{\dyp}{\Delta y_{+}}
+\newcommand{\dym}{\Delta y_{-}}
+\newcommand{\Rey}{\mathrm{Re}}
+
+% ─── Boxed-equation environment ──────────────────────────────────────────────
+\newmdenv[
+  linecolor  = black,
+  linewidth  = 0.8pt,
+  innerleftmargin  = 8pt,
+  innerrightmargin = 8pt,
+  innertopmargin   = 6pt,
+  innerbottommargin= 6pt,
+  backgroundcolor  = gray!6
+]{boxedeq}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ─── Title block ─────────────────────────────────────────────────────────────
+\begin{center}
+  {\LARGE\bfseries Steady 2-D Incompressible Flow}\\[6pt]
+  {\large Streamfunction–Vorticity–Pressure Formulation\\
+         on a Non-Uniform Structured Mesh}\\[10pt]
+  {\normalsize Department of Mechanical Engineering\\
+   University of Tehran\\
+Mohammad Ghorbanpour\\
+}\\[4pt]
+  {\small \today}
+\end{center}
+\vspace{4pt}
+\hrule
+\vspace{16pt}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Governing Equations}
+% ─────────────────────────────────────────────────────────────────────────────
+
+For steady, incompressible, two-dimensional viscous flow the unsteady
+vorticity-transport term vanishes identically:
+\begin{equation}
+  \frac{\partial \zeta}{\partial t} = 0.
+\end{equation}
+The vorticity-transport equation therefore reduces to the purely convective–diffusive
+balance
+\begin{equation}
+  u\,\frac{\partial\zeta}{\partial x}
+  + v\,\frac{\partial\zeta}{\partial y}
+  = \frac{1}{\Rey}
+    \!\left(
+      \frac{\partial^{2}\zeta}{\partial x^{2}}
+      + \frac{\partial^{2}\zeta}{\partial y^{2}}
+    \right).
+  \label{eq:vorticity_prim}
+\end{equation}
+
+Introducing the streamfunction $\psi$ through the kinematic identities
+$u = \partial\psi/\partial y$ and $v = -\partial\psi/\partial x$,
+\cref{eq:vorticity_prim} is recast entirely in terms of $\psi$ and $\zeta$:
+\begin{equation}
+  \frac{\partial\psi}{\partial y}\frac{\partial\zeta}{\partial x}
+  - \frac{\partial\psi}{\partial x}\frac{\partial\zeta}{\partial y}
+  = \frac{1}{\Rey}
+    \!\left(
+      \frac{\partial^{2}\zeta}{\partial x^{2}}
+      + \frac{\partial^{2}\zeta}{\partial y^{2}}
+    \right).
+  \label{eq:vorticity_sf}
+\end{equation}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Non-Uniform Finite-Difference Operators}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Mesh notation}
+
+Consider an interior node $(i,j)$ on a structured but non-uniform Cartesian
+mesh.  The asymmetric spacing is defined as
+\begin{align*}
+  \dxp &= x_{i+1} - x_{i}, & \dxm &= x_{i} - x_{i-1},\\
+  \dyp &= y_{j+1} - y_{j}, & \dym &= y_{j} - y_{j-1}.
+\end{align*}
+When the grid is uniform, $\dxp = \dxm = \Delta x$ and
+$\dyp = \dym = \Delta y$, and all operators below collapse to the classical
+three-point central differences.
+
+\subsection{First-derivative operators}
+
+Truncated Taylor expansions at the four neighbouring nodes, combined to
+eliminate the second-derivative term, yield the asymmetric central-difference
+approximations:
+\begin{subequations}
+\begin{align}
+  \Dx\zeta
+  &= \frac{
+       \dxm^{2}\,\zeta_{i+1,j}
+       + \bigl(\dxp^{2} - \dxm^{2}\bigr)\,\zeta_{i,j}
+       - \dxp^{2}\,\zeta_{i-1,j}
+     }{\dxp\,\dxm\,(\dxp+\dxm)},
+  \label{eq:Dx}\\[6pt]
+  \Dy\zeta
+  &= \frac{
+       \dym^{2}\,\zeta_{i,j+1}
+       + \bigl(\dyp^{2} - \dym^{2}\bigr)\,\zeta_{i,j}
+       - \dyp^{2}\,\zeta_{i,j-1}
+     }{\dyp\,\dym\,(\dyp+\dym)}.
+  \label{eq:Dy}
+\end{align}
+\end{subequations}
+
+\subsection{Second-derivative operators}
+
+Adding the Taylor expansions (appropriately weighted to cancel the first
+derivative) gives:
+\begin{subequations}
+\begin{align}
+  \Dxx\zeta
+  &= \frac{
+       2\!\left[
+         \dxm\,\zeta_{i+1,j}
+         - (\dxp+\dxm)\,\zeta_{i,j}
+         + \dxp\,\zeta_{i-1,j}
+       \right]
+     }{\dxp\,\dxm\,(\dxp+\dxm)},
+  \label{eq:Dxx}\\[6pt]
+  \Dyy\zeta
+  &= \frac{
+       2\!\left[
+         \dym\,\zeta_{i,j+1}
+         - (\dyp+\dym)\,\zeta_{i,j}
+         + \dyp\,\zeta_{i,j-1}
+       \right]
+     }{\dyp\,\dym\,(\dyp+\dym)}.
+  \label{eq:Dyy}
+\end{align}
+\end{subequations}
+
+The truncation error of $\Dxx$ (and $\Dyy$ analogously) is
+$\mathcal{O}(\dxp - \dxm)$, which degrades to first order on a non-uniform
+mesh but recovers second-order accuracy $\mathcal{O}(\Delta x^{2})$ when
+$\dxp = \dxm$.
+
+\subsection{Discrete velocity components}
+
+The velocity components follow directly from the streamfunction definition:
+\begin{equation}
+  u = \Dy\psi, \qquad v = -\Dx\psi.
+  \label{eq:vel}
+\end{equation}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Discretized Governing Equations}
+% ─────────────────────────────────────────────────────────────────────────────
+
+Substituting the operators \crefrange{eq:Dx}{eq:vel} into the
+governing equations yields a closed algebraic system at each interior node.
+
+\subsection{Steady vorticity equation}
+
+Replacing the continuous derivatives in \cref{eq:vorticity_sf} with the
+finite-difference operators defined above:
+\begin{boxedeq}
+\begin{equation}
+  \bigl(\Dy\psi\bigr)\bigl(\Dx\zeta\bigr)
+  - \bigl(\Dx\psi\bigr)\bigl(\Dy\zeta\bigr)
+  = \frac{1}{\Rey}
+    \Bigl(\Dxx\zeta + \Dyy\zeta\Bigr).
+  \label{eq:disc_vorticity}
+\end{equation}
+\end{boxedeq}
+
+\subsection{Poisson equation for the streamfunction}
+
+The kinematic relation between $\psi$ and $\zeta$ contains no time derivative
+and is therefore unaffected by the steady-state reduction:
+\begin{boxedeq}
+\begin{equation}
+  \Dxx\psi + \Dyy\psi = -\zeta.
+  \label{eq:disc_poisson_psi}
+\end{equation}
+\end{boxedeq}
+\subsection{Pressure Poisson Equation}
+
+The pressure field is recovered from a Poisson equation derived by taking the divergence of the momentum equations. In terms of the streamfunction $\psi$, the continuous governing equation is expressed as:
+\begin{equation}
+  \nabla^2 p = \left(\frac{\partial^2 \psi}{\partial x^2}\right)\left(\frac{\partial^2 \psi}{\partial y^2}\right) - \left( \frac{\partial^2 \psi}{\partial x \partial y} \right)^2
+  \label{eq:cont_poisson_p}
+\end{equation}
+
+Substituting our non-uniform finite-difference operators into \cref{eq:cont_poisson_p} yields the discrete system:
+\begin{boxedeq}
+\begin{equation}
+  \Dxx p + \Dyy p
+  = \bigl(\Dxx\psi\bigr)\bigl(\Dyy\psi\bigr) - \bigl(\Dy\Dx\psi\bigr)^{2}
+  \label{eq:disc_poisson_p}
+\end{equation}
+\end{boxedeq}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Complete Steady-State System}
+% ─────────────────────────────────────────────────────────────────────────────
+
+Collecting \cref{eq:disc_vorticity,eq:disc_poisson_psi,eq:disc_poisson_p},
+the full streamfunction–vorticity–pressure formulation on a non-uniform
+structured mesh reads:
+
+\begin{boxedeq}
+\begin{equation}
+\boxed{
+  \begin{aligned}
+    \bigl(\Dy\psi\bigr)\bigl(\Dx\zeta\bigr)
+    - \bigl(\Dx\psi\bigr)\bigl(\Dy\zeta\bigr)
+    &= \frac{1}{\Rey}\bigl(\Dxx\zeta + \Dyy\zeta\bigr),\\[4pt]
+    \Dxx\psi + \Dyy\psi
+    &= -\zeta,\\[4pt]
+    \Dxx p + \Dyy p
+    &= \bigl(\Dy\Dx\psi\bigr)^{2}
+       - \bigl(\Dxx\psi\bigr)\bigl(\Dyy\psi\bigr).
+  \end{aligned}
+}
+\label{eq:final_system}
+\end{equation}
+\end{boxedeq}
+ 
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Summary of Operator Definitions}
+% ─────────────────────────────────────────────────────────────────────────────
+
+For convenience, \cref{tab:operators} summarises all four finite-difference
+operators used in the system \eqref{eq:final_system}.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{2.0}
+\caption{Non-uniform finite-difference operators at node $(i,j)$.}
+\label{tab:operators}
+\begin{tabular}{@{}c l@{}}
+\toprule
+\textbf{Operator} & \textbf{Definition} \\
+\midrule
+$\Dx f$ &
+$\dfrac{
+  \dxm^{2} f_{i+1,j}
+  + (\dxp^{2}-\dxm^{2})\,f_{i,j}
+  - \dxp^{2} f_{i-1,j}
+}{\dxp\,\dxm\,(\dxp+\dxm)}$
+\\
+$\Dy f$ &
+$\dfrac{
+  \dym^{2} f_{i,j+1}
+  + (\dyp^{2}-\dym^{2})\,f_{i,j}
+  - \dyp^{2} f_{i,j-1}
+}{\dyp\,\dym\,(\dyp+\dym)}$
+\\
+$\Dxx f$ &
+$\dfrac{
+  2\!\left[
+    \dxm f_{i+1,j}
+    - (\dxp+\dxm) f_{i,j}
+    + \dxp f_{i-1,j}
+  \right]
+}{\dxp\,\dxm\,(\dxp+\dxm)}$
+\\
+$\Dyy f$ &
+$\dfrac{
+  2\!\left[
+    \dym f_{i,j+1}
+    - (\dyp+\dym) f_{i,j}
+    + \dyp f_{i,j-1}
+  \right]
+}{\dyp\,\dym\,(\dyp+\dym)}$
+\\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Mixed Second-Derivative Operator on a Fully Non-Uniform Mesh}
+To evaluate the mixed derivative term $\dfrac{\partial^2 \psi}{\partial x \partial y}$ appearing in the pressure Poisson equation, we apply a two-stage conservative finite-difference construction on a structured, non-uniform mesh. 
+
+Let the local grid spacings be defined as:
+\begin{align*}
+    \Delta x_+ &= x_{i+1} - x_i, \quad \Delta x_- = x_i - x_{i-1} \\
+    \Delta y_+ &= y_{j+1} - y_j, \quad \Delta y_- = y_j - y_{j-1}
+\end{align*}
+
+\subsubsection*{Stage 1: Standard First Derivatives in $x$}
+We first evaluate $f = \dfrac{\partial \psi}{\partial x}$ at the three adjacent rows ($j+1$, $j$, and $j-1$) using the second-order non-uniform central difference operator:
+\begin{equation}
+    f_{i,k} = \frac{\Delta x_-^2 \psi_{i+1,k} + (\Delta x_+^2 - \Delta x_-^2)\psi_{i,k} - \Delta x_+^2 \psi_{i-1,k}}{\Delta x_+ \Delta x_- (\Delta x_+ + \Delta x_-)} \quad \text{for } k \in \{j-1, j, j+1\}
+\end{equation}
+
+\subsubsection*{Stage 2: Differentiating in $y$}
+Next, we apply the corresponding non-uniform first-derivative operator in the $y$-direction to the array of $x$-derivatives:
+\begin{equation}
+    \left.\frac{\partial^2\psi}{\partial x \partial y}\right|_{i,j} = \frac{\Delta y_-^2 f_{i,j+1} + (\Delta y_+^2 - \Delta y_-^2)f_{i,j} - \Delta y_+^2 f_{i,j-1}}{\Delta y_+ \Delta y_- (\Delta y_+ + \Delta y_-)}
+\end{equation}
+
+\subsubsection*{Full Expanded 9-Point Stencil}
+Substituting the equations from Stage 1 into Stage 2 yields the complete second-order accurate mixed derivative operator for a non-uniform mesh:
+\begin{equation}
+    \boxed{
+    D_y D_x \psi = \frac{1}{X_{total} Y_{total}} \sum_{m=-1}^{1} \sum_{n=-1}^{1} C_{m,n} \psi_{i+m, j+n}
+    }
+\end{equation}
+where $X_{total} = \Delta x_+ \Delta x_- (\Delta x_+ + \Delta x_-)$, $Y_{total} = \Delta y_+ \Delta y_- (\Delta y_+ + \Delta y_-)$, and the coefficients $C_{m,n}$ are given by:
+\begin{align*}
+    C_{1,1}   &= \Delta x_-^2 \Delta y_-^2, & C_{1,0}   &= \Delta x_-^2 (\Delta y_+^2 - \Delta y_-^2), & C_{1,-1}  &= -\Delta x_-^2 \Delta y_+^2 \\
+    C_{0,1}   &= (\Delta x_+^2 - \Delta x_-^2)\Delta y_-^2, & C_{0,0}   &= (\Delta x_+^2 - \Delta x_-^2)(\Delta y_+^2 - \Delta y_-^2), & C_{0,-1}  &= -(\Delta x_+^2 - \Delta x_-^2)\Delta y_+^2 \\
+    C_{-1,1}  &= -\Delta x_+^2 \Delta y_-^2, & C_{-1,0}  &= -\Delta x_+^2 (\Delta y_+^2 - \Delta y_-^2), & C_{-1,-1} &= \Delta x_+^2 \Delta y_+^2
+\end{align*}
+ 
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Boundary Conditions}
+% ─────────────────────────────────────────────────────────────────────────────
+
+The computational domain consists of a two-dimensional channel of length
+$L = 10~\mathrm{cm}$ and height $H = 10~\mathrm{cm}$, containing a
+quarter-cylindrical obstacle of radius $R = 2~\mathrm{cm}$ attached to the
+lower wall near the outlet. The governing equations \eqref{eq:final_system}
+require boundary conditions for the streamfunction $\psi$, the vorticity
+$\zeta$, and the pressure $p$ on each boundary segment. These are defined
+below and illustrated in \cref{fig:domain}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{Physical_domain.png}
+\caption{Computational domain with a quarter-cylindrical obstacle attached to
+the lower wall near the outlet. Boundary segments: $A$--$B$ (inlet),
+$B$--$C$ (upper wall), $D$--$E$--$A$ (lower wall and obstacle surface),
+$C$--$D$ (outlet).}
+\label{fig:domain}
+\end{figure}
+
+\subsection{Inlet boundary (segment $A$--$B$)}
+
+A uniform horizontal flow enters the domain with prescribed velocity
+\begin{equation}
+  u = U_0, \qquad v = 0,
+\end{equation}
+where $U_0 = 1~\mathrm{m/s}$. Using the streamfunction definitions
+$u = \partial\psi/\partial y$ and $v = -\partial\psi/\partial x$, the inlet
+conditions become
+\begin{equation}
+  \frac{\partial\psi}{\partial y} = U_0, \qquad
+  \frac{\partial\psi}{\partial x} = 0.
+\end{equation}
+Integrating the first relation with respect to $y$ gives
+$\psi = U_0 y + C$. Since $\psi = 0$ is enforced on the lower wall, the
+integration constant vanishes, so that
+\begin{boxedeq}
+\begin{equation}
+  \psi = U_0\, y.
+  \label{eq:bc_inlet_dim}
+\end{equation}
+\end{boxedeq}
+After non-dimensionalization using the characteristic velocity $U_0$ and the
+channel height $H$,
+\begin{boxedeq}
+\begin{equation}
+  \psi = y.
+  \label{eq:bc_inlet}
+\end{equation}
+\end{boxedeq}
+
+\subsection{Upper wall (segment $B$--$C$)}
+
+The upper boundary is a stationary, impermeable wall, so the streamfunction
+is constant along it. Since the inlet value at the upper corner equals
+$\psi = U_0 H$,
+\begin{boxedeq}
+\begin{equation}
+  \psi = U_0\, H
+  \label{eq:bc_upper_dim}
+\end{equation}
+\end{boxedeq}
+which, in dimensionless form, reduces to
+\begin{boxedeq}
+\begin{equation}
+  \psi = 1.
+  \label{eq:bc_upper}
+\end{equation}
+\end{boxedeq}
+
+\subsection{Lower wall and quarter-cylinder surface (segments $D$--$E$--$A$)}
+
+The lower wall and the quarter-cylinder surface together form a single
+stationary solid boundary. Impermeability requires that the streamfunction
+remain constant along the entire boundary; taking the reference value as
+zero,
+\begin{boxedeq}
+\begin{equation}
+  \psi = 0 \qquad \text{on } D\text{--}E\text{--}A.
+  \label{eq:bc_lower}
+\end{equation}
+\end{boxedeq}
+This single condition enforces no-penetration simultaneously along the flat
+wall and the curved obstacle surface.
+
+\subsection{Outlet boundary (segment $C$--$D$)}
+
+The flow at the outlet is assumed fully developed, so the streamfunction
+satisfies the homogeneous Neumann condition
+\begin{boxedeq}
+\begin{equation}
+  \frac{\partial\psi}{\partial x} = 0.
+  \label{eq:bc_outlet}
+\end{equation}
+\end{boxedeq}
+
+For a non-uniform mesh, a second-order one-sided (backward) finite-difference
+approximation is used to enforce \cref{eq:bc_outlet} at the last two interior
+columns $N-1$ and $N-2$. Let
+\begin{equation}
+  h_1 = x_N - x_{N-1}, \qquad h_2 = x_{N-1} - x_{N-2}.
+\end{equation}
+The second-order backward approximation of $\partial\psi/\partial x$ at node
+$N$ is
+\begin{boxedeq}
+\begin{equation}
+  \frac{\partial\psi}{\partial x}\bigg|_{N}
+  = \frac{2h_1+h_2}{h_1(h_1+h_2)}\,\psi_N
+    - \frac{h_1+h_2}{h_1 h_2}\,\psi_{N-1}
+    + \frac{h_1}{h_2(h_1+h_2)}\,\psi_{N-2}
+  = 0.
+  \label{eq:bc_outlet_disc}
+\end{equation}
+\end{boxedeq}
+
+Solving \cref{eq:bc_outlet_disc} for the boundary value $\psi_N$ gives
+\begin{boxedeq}
+\begin{equation}
+  \psi_N =
+  \frac{
+    \dfrac{h_1+h_2}{h_1 h_2}\,\psi_{N-1}
+    - \dfrac{h_1}{h_2(h_1+h_2)}\,\psi_{N-2}
+  }{
+    \dfrac{2h_1+h_2}{h_1(h_1+h_2)}
+  }.
+  \label{eq:bc_outlet_psiN}
+\end{equation}
+\end{boxedeq}
+This second-order one-sided formula preserves the overall spatial accuracy
+of the interior finite-difference scheme while enforcing the outlet
+boundary condition.
+
+\subsection{Pressure boundary condition}
+
+The pressure is prescribed at the outlet to provide a unique reference level
+for the pressure field, since only pressure differences are physically
+meaningful for incompressible flow:
+\begin{boxedeq}
+\begin{equation}
+  p = 0 \qquad \text{on } C\text{--}D.
+  \label{eq:bc_pressure}
+\end{equation}
+\end{boxedeq}
+Assigning $p=0$ at the outlet removes the arbitrary additive constant
+inherent in the pressure Poisson equation~\eqref{eq:disc_poisson_p} without
+altering the physical solution.
+
+\subsection{Summary of boundary conditions}
+
+\Cref{tab:bc_summary} collects all boundary conditions imposed on the four
+segments of the computational domain.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.8}
+\caption{Summary of boundary conditions for the streamfunction, velocity,
+and pressure fields.}
+\label{tab:bc_summary}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Boundary} & \textbf{Streamfunction} & \textbf{Velocity} & \textbf{Pressure} \\
+\midrule
+$A$--$B$ (Inlet)                         & $\psi = y$                              & $u=1,\ v=0$      & --      \\
+$B$--$C$ (Upper wall)                    & $\psi = 1$                              & No penetration   & --      \\
+$D$--$E$--$A$ (Lower wall \& obstacle)   & $\psi = 0$                              & No penetration   & --      \\
+$C$--$D$ (Outlet)                        & $\partial\psi/\partial x = 0$           & Fully developed  & $p = 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip\noindent
+This set of boundary conditions is fully consistent with the steady
+streamfunction–vorticity formulation and the pressure Poisson equation
+derived in \cref{eq:final_system}. The use of second-order one-sided
+finite-difference approximations for the Neumann condition on the
+non-uniform mesh ensures that the overall spatial discretization retains
+second-order accuracy up to and including the outlet boundary.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\end{document}
